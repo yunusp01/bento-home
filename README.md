@@ -20,7 +20,7 @@ Räume, Heizung, Energie, Sicherheit, Kameras, Müll, Termine und mehr – im du
 3. [Installation](#installation)
 4. [Einrichtung Schritt für Schritt](#einrichtung-schritt-für-schritt)
 5. [Was danach in Home Assistant entsteht](#was-danach-in-home-assistant-entsteht)
-6. [Bedienung: was die Kacheln zeigen](#bedienung-was-die-kacheln-zeigen)
+6. [Was wann angezeigt wird](#was-wann-angezeigt-wird)
 7. [Fertig-Meldung für Waschmaschine & Co.](#fertig-meldung-für-waschmaschine--co)
 8. [Später etwas ändern](#später-etwas-ändern)
 9. [Häufige Fragen](#häufige-fragen)
@@ -190,34 +190,129 @@ Deine bestehenden Dashboards, Automationen und Entitäten werden **nicht veränd
 
 Wählst du später ein Dashboard ab oder löschst die Integration, entfernt Bento seine Dashboards wieder – aber nur, solange du sie nicht selbst übernommen hast (siehe [Häufige Fragen](#häufige-fragen)).
 
-## Bedienung: was die Kacheln zeigen
+## Was wann angezeigt wird
+
+Bento zeigt nur, was gerade wichtig ist. Hier steht für jede Kachel, **wann** sie **was** zeigt.
+
+### Uhr, Wetter und Personen
+
+- **Begrüßung** je nach Uhrzeit: „Guten Morgen“ (5–11 Uhr), „Guten Tag“ (11–17 Uhr), „Guten Abend“ (17–22 Uhr), sonst „Gute Nacht“.
+- **Wetter**: aktuelle Temperatur und Zustand. Ein Tipp öffnet die Vorhersage.
+- **Personen** (oben rechts in der Uhr): ein Kreis pro Person, mit Bild oder Anfangsbuchstabe. **Grün umrandet = zuhause**, blass = unterwegs.
+
+### Roter Alarm-Hinweis
+
+Erscheint **nur**, wenn ein Rauch-, CO-, Gas-, Wasser- oder Sicherheitsmelder auslöst oder die Alarmanlage ausgelöst ist. Er blinkt rot, nennt die Melder und verschwindet von selbst, sobald alles wieder ruhig ist. Auf dem Tablet liegt er oben über der Seite.
 
 ### Raumkachel
 
-| Symbol | Bedeutung |
+**Temperatur** oben rechts:
+- normal weiß
+- **orange** ab 26 °C
+- **blau** bis 17 °C
+
+Hat ein Raum keinen Temperatursensor, nimmt Bento die Ist-Temperatur des ersten Thermostats.
+
+**Symbole unten** – jedes erscheint nur, wenn es zutrifft:
+
+| Symbol | Wann | Was es zeigt |
+|---|---|---|
+| Heizkörper | Raum hat ein Thermostat (Heizkörper, Fußbodenheizung) | Solltemperatur oder „Aus“. **Grau** = wartet, **orange** = heizt gerade. Ein Symbol pro Thermostat. |
+| Klimaanlage | Raum hat eine Klimaanlage | Flamme = Heizen (rot), Schneeflocke = Kühlen (blau), Ventilator = Lüften, Tropfen = Entfeuchten, Auto = gelb. **Leuchtet, solange sie läuft**, grau mit „Aus“, wenn sie aus ist. |
+| Gerät läuft (lila) | Waschmaschine, Trockner oder Spülmaschine in diesem Bereich läuft | aktuelle Leistung |
+| Häkchen (grün) | das Gerät ist fertig | „Fertig“, bis es 3 Stunden später wieder auf „aus“ springt |
+| CO₂ | CO₂-Sensor im Raum über **1000 ppm** | „Lüften“, ab **1400 ppm** rot |
+| Tropfen | Luftfeuchte über **70 %** in einem **beheizten** Raum und kein Fenster offen | „Feucht“ |
+| Fenster (rot) | ein Fenster-, Tür-, Öffnungs- oder Torkontakt ist offen | „offen“ bzw. „2 offen“ – und die **ganze Kachel wird rot** |
+| Glühbirne | mindestens ein Licht im Raum ist an | Tipp öffnet die Liste aller Lichter des Raums zum Schalten |
+
+Damit nichts überläuft, haben nur die **ersten zwei** Symbole Text, weitere erscheinen als Symbol allein. Tipp auf ein Symbol öffnet das Gerät, Tipp auf die übrige Kachel die Raumseite.
+
+### Geräte: Waschmaschine, Trockner, Spülmaschine
+
+Die Gerätekachel folgt dem Status-Sensor:
+
+| Zustand | Wann | Anzeige |
+|---|---|---|
+| **Aus** | kein Programm | grau „Aus“, mit Energiesensor zusätzlich „heute 0,8 kWh“ |
+| **Läuft** | über 8 W für mindestens 20 Sekunden | lila, Symbol pulsiert, „1,8 kW · seit 47 Min.“ |
+| **Fertig** | unter 4 W für die eingestellte Zeit („Fertig nach“) | grün „Fertig · vor 12 Min.“ |
+| zurück auf **Aus** | 3 Stunden nach „Fertig“ oder beim nächsten Start | |
+
+**Pausen im Programm** (Einweichen, Abpumpen) beenden es nicht: Steigt die Leistung innerhalb der Wartezeit wieder, läuft es einfach weiter.
+
+### Roboter
+
+Saug- und Mähroboter zeigen ihren Zustand und den Akku. **Grün und pulsierend**, solange sie saugen, mähen oder zurückfahren, **rot** bei einem Fehler, sonst grau.
+
+### Medien
+
+Erscheint **nur, solange etwas spielt oder pausiert** – Fernseher, Lautsprecher, Spotify. Zeigt Titel, Interpret und Gerät mit Play/Pause und Weiter, auf dem Handy bis zu 2 Geräte (spielende zuerst), auf dem Tablet 1. Läuft nichts, verschwindet die Kachel.
+
+### Termine
+
+Die nächsten Einträge der kommenden 7 Tage (Handy 4, Tablet 3) mit „Heute“, „Morgen“ oder Datum und Uhrzeit bzw. „Ganztägig“. Ein Tipp öffnet den Kalender.
+
+### Müllabholung
+
+- Bento liest die Termine der nächsten 60 Tage und zeigt **pro Tonne den nächsten** – bis zu 4 Tonnen, die nächste zuerst.
+- **„Heute“ (rot)** gilt bis 12 Uhr, danach verschwindet der heutige Termin.
+- **„Morgen“ (orange)**, sonst die Anzahl der Tage.
+- Die **Farbe** der Tonne kommt aus dem Namen des Termins: Bio braun, Papier blau, Gelb/Wertstoff gelb, Rest grau, Glas grün, Sperrmüll lila.
+
+### Garagentore
+
+„Zu“ (grün), „Offen“ (rot), „öffnet …“/„schließt …“ (orange), solange das Tor fährt. Gibt es einen **Torkontakt**, gilt dessen Zustand – Torantriebe melden oft falsch. Ein Tipp fragt nach und bewegt dann das Tor.
+
+### Energiefluss
+
+**Kreise** erscheinen nur, wenn es den Sensor gibt:
+
+| Kreis | Anzeige |
 |---|---|
-| Heizkörper grau / orange | Heizung (Thermostat, Fußbodenheizung) mit Solltemperatur; orange = heizt gerade |
-| Flamme / Schneeflocke / Ventilator | Klimaanlage im Modus Heizen / Kühlen / Lüften, leuchtet wenn an |
-| Waschmaschine lila | Ein Gerät im Raum läuft, mit Leistung |
-| Häkchen grün | Gerät fertig |
-| Fenster rot | Fenster oder Tür offen – die ganze Kachel wird rot umrandet |
-| CO₂ „Lüften“ | CO₂ über 1000 ppm (rot ab 1400) |
-| Tropfen „Feucht“ | Luftfeuchte über 70 % in einem beheizten Raum |
-| Glühbirne | Licht an – Tipp öffnet die Liste der Lichter |
+| Solar | aktuelle Leistung, darunter der Ertrag von heute |
+| Netz | **blau „Netzbezug“** beim Kaufen, **grün „Einspeisung“** beim Verkaufen, darüber ↓ Bezug und ↑ Einspeisung von heute |
+| Akku | Ladestand, „lädt 1,5 kW“ oder „entlädt 800 W“; das Symbol füllt sich mit dem Ladestand, **rot unter 15 %** |
+| Haus | aktueller Verbrauch (gemessen oder berechnet), darüber der Verbrauch von heute |
+| Auto | Ladeleistung der Wallbox, aktiv ab 100 W |
 
-Ein Raum mit **mehreren Heizquellen** (z. B. Fußbodenheizung und Klimaanlage) zeigt **jede** davon. Tipp auf ein Symbol öffnet das Thermostat, Tipp auf die Kachel die Raumseite.
+**Die Punkte auf den Linien** laufen, sobald mehr als 15 W fließen:
+- Sonne → Haus, wenn die PV mehr liefert als Akku und Einspeisung abnehmen
+- Sonne → Akku beim Laden mit PV, Sonne → Netz beim Einspeisen
+- Netz → Haus beim Bezug, Akku → Haus beim Entladen
+- Netz → Akku, wenn ohne PV geladen wird
+- Haus → Auto, wenn die Wallbox lädt
 
-**Offenes Fenster oder offene Tür:** Meldet ein Kontakt im Raum „offen“, bekommt die ganze Kachel einen roten Rand und einen rötlichen Hintergrund, das Raumsymbol wird rot, und unten steht „offen“ (bei mehreren z. B. „2 offen“). Sobald alles zu ist, wird die Kachel wieder normal. Gezählt werden alle Kontakte im Bereich mit der Geräteklasse **Fenster, Tür, Öffnung oder Garagentor** – ein offenes Garagentor färbt also auch die Kachel „Garage“. Zählt ein Kontakt nicht mit, stelle in den Einstellungen der Entität unter *Anzeigen als* „Fenster“ oder „Tür“ ein.
+Die **Tageswerte** kommen aus dem Energie-Dashboard von Home Assistant und werden alle 5 Minuten aktualisiert. Ein Tipp auf das Haus öffnet die Energieseite.
 
-### Sicherheit
+**„Läuft gerade“** zeigt deine Großverbraucher und die Geräte aus Schritt 4 – aber **nur solange sie mehr als die eingestellte Schwelle** ziehen (Standard 20 W), sortiert nach Leistung, mit pulsierendem Symbol. Fällt ein Gerät unter die Schwelle, verschwindet es. Ohne Netz, Solar und Akku ist das der einzige Teil der Energie-Kachel – als schmaler Streifen. Läuft dann nichts, steht dort „Gerade läuft nichts Großes“.
 
-Die Kachel zählt offene Fenster und Türen, offene Schlösser, offene Garagentore und ausgelöste Melder. Bei einem ausgelösten Rauch-, CO-, Gas- oder Wassermelder erscheint oben ein **roter, blinkender Hinweis**.
+### Tasten
 
-**Garagentore**: Hat ein Tor einen eigenen Torkontakt (am selben Gerät oder im selben Raum mit passendem Namen), gilt der Kontakt – Torantriebe melden ihren Zustand oft unzuverlässig.
+| Taste | Anzeige | Bei Tipp |
+|---|---|---|
+| **Sicherheit** | grünes Schild „Alles sicher“ (mit Zustand der Alarmanlage, falls vorhanden). **Rot** mit „2 offen“, sobald ein Fenster, eine Tür, ein Schloss oder ein Tor offen ist. Bei ausgelöstem Melder „Achtung: 1 ausgelöst“. | öffnet die Sicherheitsseite |
+| **Kameras** | Anzahl der Kameras | öffnet die Kameraseite |
+| **Wartung** | **Gelb** mit z. B. „3 Batt. · 1 Upd.“, sobald eine Batterie unter 20 % ist oder ein Update wartet, sonst „Alles in Ordnung“ | öffnet die Wartungsseite |
+| **Heizung** | – | öffnet die Heizungsseite |
+| **Rollläden hoch / runter** | – | fragt nach, dann fahren alle gewählten Rollläden |
+| **Alles aus** (oder dein Name) | „4 an“ bzw. „Aus“ | zeigt, was an ist, und schaltet nach Bestätigung aus |
+| **Türen** | „2 zu“ bzw. „1 offen“ | Fenster mit allen Schlössern und Türöffnern; Türöffner fragen vorher nach |
+| **Eigene Tasten** | **farbig, solange eingeschaltet** | schaltet um, startet Szenen und Skripte |
 
-### Wartung
+### Sicherheitsseite
 
-Batterien unter 20 %, offene Updates und – für Admins – Reparaturhinweise. Der Ladestand des Hausakkus zählt nicht dazu.
+Oben die Alarmanlage mit Scharf/Unscharf, die Melder sowie Schlösser und Tore. Darunter **alle Fenster und Türen nach Raum** – Räume mit etwas Offenem stehen zuerst.
+
+### Wartungsseite
+
+- **Updates**: alle wartenden Updates mit neuer Version; Tipp öffnet das Update.
+- **Reparaturhinweise** (nur für Admins): Anzahl, Tipp öffnet die Liste.
+- **Batteriestände**: alle Geräte, **niedrigster zuerst**, als Balken – **rot unter 20 %**, **orange unter 40 %**, sonst grün. Der Hausakku zählt nicht dazu.
+
+### Klingel
+
+Klingelt es, öffnet sich **auf jedem gerade geöffneten Bento-Dashboard** (z. B. dem Wandtablet) das Livebild der Klingelkamera. Es schließt sich nach 90 Sekunden von selbst oder per Tipp daneben. Auf anderen Seiten von Home Assistant erscheint es nicht.
 
 ### Unterseiten
 
