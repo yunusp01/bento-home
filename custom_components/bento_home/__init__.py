@@ -19,7 +19,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .dashboards import async_sync_dashboards
+from .dashboards import async_register_resource, async_remove_resource, async_sync_dashboards
 from .const import (
     APPLIANCES,
     CONF_DASHBOARDS,
@@ -75,6 +75,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> boo
     )
     entry.runtime_data = data
     add_extra_js_url(hass, data.js_url)
+    await async_register_resource(hass, URL_BASE, data.js_url)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await async_sync_dashboards(hass, data)
@@ -99,6 +100,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> bo
     """Stop loading the frontend code and remove the sensors."""
     remove_extra_js_url(hass, entry.runtime_data.js_url)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> None:
+    """Deleting the integration also removes its dashboard resource."""
+    await async_remove_resource(hass, URL_BASE)
 
 
 @callback
