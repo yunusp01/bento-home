@@ -1,0 +1,373 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dashboards and modules",
+        "description": "Bento Home builds a phone and a tablet dashboard from your devices. Most things are found automatically; the next steps show what was found.",
+        "data": {
+          "dashboards": "Dashboards",
+          "modules": "Modules",
+          "weather": "Weather"
+        },
+        "data_description": {
+          "dashboards": "Phone: one column, made for the Home Assistant app. Tablet: fits a wall tablet without scrolling. Choose one or both.",
+          "modules": "Areas of the dashboard you want to see. You can change this any time.",
+          "weather": "Shown next to the clock. Any weather entity, e.g. from Met.no."
+        }
+      },
+      "energy": {
+        "title": "Energy",
+        "description": "Prefilled from your Home Assistant energy settings where possible. Leave fields empty that you don't have.",
+        "data": {
+          "grid_power": "Grid power (W)",
+          "grid_export_power": "Grid export power (W)",
+          "solar_power": "Solar power (W)",
+          "battery_power": "Battery power (W)",
+          "battery_charge_power": "Battery charging power (W)",
+          "battery_soc": "Battery level (%)",
+          "home_power": "House consumption (W)",
+          "ev_power": "Wallbox / EV charger (W)",
+          "consumers": "Big consumers",
+          "consumer_threshold": "Show a consumer above"
+        },
+        "data_description": {
+          "grid_power": "Power sensor in watts. Positive = drawing from the grid. If it also goes negative when you feed in, leave the next field empty.",
+          "grid_export_power": "Only if your meter reports export as its own sensor (positive values).",
+          "solar_power": "Current output of your PV system in watts. Several sensors (e.g. roof and balcony) are added up.",
+          "battery_power": "Positive = discharging, negative = charging. If you have separate sensors, put the discharging one here.",
+          "battery_charge_power": "Only if charging is reported as its own sensor (positive values).",
+          "battery_soc": "State of charge in percent.",
+          "home_power": "Optional. Left empty, it is calculated from grid, solar and battery.",
+          "ev_power": "Optional. Charging power of your wallbox.",
+          "consumers": "Power sensors (W) of devices that use a lot, e.g. air conditioners, heat pump, sauna. Each one appears under \"Running now\" only while it draws power.",
+          "consumer_threshold": "Below this a device counts as off."
+        }
+      },
+      "appliances": {
+        "title": "Appliances",
+        "description": "Bento Home shows whether a programme is running and creates a status sensor (off / running / finished) you can use in automations, e.g. for a notification.",
+        "sections": {
+          "washer": {
+            "name": "Washing machine",
+            "data": {
+              "power": "Power sensor (W)",
+              "energy": "Energy sensor (kWh)",
+              "finish_delay": "Finished after"
+            },
+            "data_description": {
+              "power": "Current power in watts, e.g. from a smart plug. Used to tell whether a programme is running.",
+              "energy": "Optional. Total energy in kWh (a counter that only goes up), for today's consumption.",
+              "finish_delay": "Minutes of near-zero power before the programme counts as finished. Longer means fewer false alarms during pauses."
+            }
+          },
+          "dryer": {
+            "name": "Dryer",
+            "data": {
+              "power": "Power sensor (W)",
+              "energy": "Energy sensor (kWh)",
+              "finish_delay": "Finished after"
+            },
+            "data_description": {
+              "power": "Current power in watts, e.g. from a smart plug. Used to tell whether a programme is running.",
+              "energy": "Optional. Total energy in kWh (a counter that only goes up), for today's consumption.",
+              "finish_delay": "Minutes of near-zero power before the programme counts as finished. Longer means fewer false alarms during pauses."
+            }
+          },
+          "dishwasher": {
+            "name": "Dish washer",
+            "data": {
+              "power": "Power sensor (W)",
+              "energy": "Energy sensor (kWh)",
+              "finish_delay": "Finished after"
+            },
+            "data_description": {
+              "power": "Current power in watts, e.g. from a smart plug. Used to tell whether a programme is running.",
+              "energy": "Optional. Total energy in kWh (a counter that only goes up), for today's consumption.",
+              "finish_delay": "Minutes of near-zero power before the programme counts as finished. Longer means fewer false alarms during pauses. Dish washers dry for a long time with almost no power."
+            }
+          }
+        }
+      },
+      "extras": {
+        "title": "More",
+        "description": "Everything here is optional.",
+        "data": {
+          "hidden_areas": "Hide areas",
+          "waste_calendar": "Waste collection calendar",
+          "covers": "Shutters for \"all up / all down\"",
+          "door_openers": "Door openers",
+          "quick": "Quick access",
+          "all_off": "\"All off\" turns off",
+          "heating_sensors": "Heating values",
+          "kiosk_users": "Full screen for these users",
+          "cameras": "Cameras",
+          "doorbell": "Doorbell",
+          "doorbell_camera": "Doorbell camera",
+          "calendars": "Calendars",
+          "all_off_name": "Name for \"All off\""
+        },
+        "data_description": {
+          "hidden_areas": "Rooms come from your Home Assistant areas, in the order set under Settings → Areas. Hide the ones you don't want.",
+          "waste_calendar": "Works best with the Waste Collection Schedule integration (Marketplace). Any calendar with pickup dates works too.",
+          "covers": "These move together. Garage doors are found automatically.",
+          "door_openers": "Locks are found automatically. Add switches or buttons that open a door, e.g. a buzzer.",
+          "quick": "Shown as large buttons on the home page, e.g. modes like holiday or guests.",
+          "all_off": "Which devices the button turns off: lights, plugs, TV, air conditioning, shutters … Empty = all lights. You confirm before anything switches off.",
+          "heating_sensors": "Any sensors for the heating page, e.g. flow and return temperature, hot water, pressure, gas meter. Left empty, the page shows only thermostats.",
+          "kiosk_users": "On the tablet dashboard these users see no sidebar and no header. Two small arrows bring them back.",
+          "cameras": "Empty = all cameras.",
+          "doorbell": "When it rings, the doorbell camera opens on Bento dashboards that are open, e.g. on the wall tablet.",
+          "doorbell_camera": "Camera to show when the doorbell rings.",
+          "calendars": "Upcoming appointments on the home page. Empty = all calendars except the waste calendar.",
+          "all_off_name": "e.g. \"House off\". Empty = \"All off\"."
+        }
+      },
+      "layout": {
+        "title": "Start page",
+        "description": "What should the start page show? Items you leave out stay reachable through their pages, e.g. cameras, but take no space. On the tablet the remaining tiles share the space so nothing looks empty.",
+        "data": {
+          "home_phone": "Phone",
+          "home_tablet": "Tablet"
+        },
+        "data_description": {
+          "home_phone": "The order is fixed to keep it tidy.",
+          "home_tablet": "Less is more here: everything has to fit one screen without scrolling."
+        }
+      }
+    },
+    "error": {
+      "no_dashboard": "Choose at least one dashboard."
+    },
+    "abort": {
+      "single_instance_allowed": "Bento Home is already set up. Change it under Configure."
+    }
+  },
+  "options": {
+    "step": {
+      "general": {
+        "title": "Dashboards and modules",
+        "description": "Bento Home builds a phone and a tablet dashboard from your devices. Most things are found automatically; the next steps show what was found.",
+        "data": {
+          "dashboards": "Dashboards",
+          "modules": "Modules",
+          "weather": "Weather"
+        },
+        "data_description": {
+          "dashboards": "Phone: one column, made for the Home Assistant app. Tablet: fits a wall tablet without scrolling. Choose one or both.",
+          "modules": "Areas of the dashboard you want to see. You can change this any time.",
+          "weather": "Shown next to the clock. Any weather entity, e.g. from Met.no."
+        }
+      },
+      "energy": {
+        "title": "Energy",
+        "description": "Prefilled from your Home Assistant energy settings where possible. Leave fields empty that you don't have.",
+        "data": {
+          "grid_power": "Grid power (W)",
+          "grid_export_power": "Grid export power (W)",
+          "solar_power": "Solar power (W)",
+          "battery_power": "Battery power (W)",
+          "battery_charge_power": "Battery charging power (W)",
+          "battery_soc": "Battery level (%)",
+          "home_power": "House consumption (W)",
+          "ev_power": "Wallbox / EV charger (W)",
+          "consumers": "Big consumers",
+          "consumer_threshold": "Show a consumer above"
+        },
+        "data_description": {
+          "grid_power": "Power sensor in watts. Positive = drawing from the grid. If it also goes negative when you feed in, leave the next field empty.",
+          "grid_export_power": "Only if your meter reports export as its own sensor (positive values).",
+          "solar_power": "Current output of your PV system in watts. Several sensors (e.g. roof and balcony) are added up.",
+          "battery_power": "Positive = discharging, negative = charging. If you have separate sensors, put the discharging one here.",
+          "battery_charge_power": "Only if charging is reported as its own sensor (positive values).",
+          "battery_soc": "State of charge in percent.",
+          "home_power": "Optional. Left empty, it is calculated from grid, solar and battery.",
+          "ev_power": "Optional. Charging power of your wallbox.",
+          "consumers": "Power sensors (W) of devices that use a lot, e.g. air conditioners, heat pump, sauna. Each one appears under \"Running now\" only while it draws power.",
+          "consumer_threshold": "Below this a device counts as off."
+        }
+      },
+      "appliances": {
+        "title": "Appliances",
+        "description": "Bento Home shows whether a programme is running and creates a status sensor (off / running / finished) you can use in automations, e.g. for a notification.",
+        "sections": {
+          "washer": {
+            "name": "Washing machine",
+            "data": {
+              "power": "Power sensor (W)",
+              "energy": "Energy sensor (kWh)",
+              "finish_delay": "Finished after"
+            },
+            "data_description": {
+              "power": "Current power in watts, e.g. from a smart plug. Used to tell whether a programme is running.",
+              "energy": "Optional. Total energy in kWh (a counter that only goes up), for today's consumption.",
+              "finish_delay": "Minutes of near-zero power before the programme counts as finished. Longer means fewer false alarms during pauses."
+            }
+          },
+          "dryer": {
+            "name": "Dryer",
+            "data": {
+              "power": "Power sensor (W)",
+              "energy": "Energy sensor (kWh)",
+              "finish_delay": "Finished after"
+            },
+            "data_description": {
+              "power": "Current power in watts, e.g. from a smart plug. Used to tell whether a programme is running.",
+              "energy": "Optional. Total energy in kWh (a counter that only goes up), for today's consumption.",
+              "finish_delay": "Minutes of near-zero power before the programme counts as finished. Longer means fewer false alarms during pauses."
+            }
+          },
+          "dishwasher": {
+            "name": "Dish washer",
+            "data": {
+              "power": "Power sensor (W)",
+              "energy": "Energy sensor (kWh)",
+              "finish_delay": "Finished after"
+            },
+            "data_description": {
+              "power": "Current power in watts, e.g. from a smart plug. Used to tell whether a programme is running.",
+              "energy": "Optional. Total energy in kWh (a counter that only goes up), for today's consumption.",
+              "finish_delay": "Minutes of near-zero power before the programme counts as finished. Longer means fewer false alarms during pauses. Dish washers dry for a long time with almost no power."
+            }
+          }
+        }
+      },
+      "extras": {
+        "title": "More",
+        "description": "Everything here is optional.",
+        "data": {
+          "hidden_areas": "Hide areas",
+          "waste_calendar": "Waste collection calendar",
+          "covers": "Shutters for \"all up / all down\"",
+          "door_openers": "Door openers",
+          "quick": "Quick access",
+          "all_off": "\"All off\" turns off",
+          "heating_sensors": "Heating values",
+          "kiosk_users": "Full screen for these users",
+          "cameras": "Cameras",
+          "doorbell": "Doorbell",
+          "doorbell_camera": "Doorbell camera",
+          "calendars": "Calendars",
+          "all_off_name": "Name for \"All off\""
+        },
+        "data_description": {
+          "hidden_areas": "Rooms come from your Home Assistant areas, in the order set under Settings → Areas. Hide the ones you don't want.",
+          "waste_calendar": "Works best with the Waste Collection Schedule integration (Marketplace). Any calendar with pickup dates works too.",
+          "covers": "These move together. Garage doors are found automatically.",
+          "door_openers": "Locks are found automatically. Add switches or buttons that open a door, e.g. a buzzer.",
+          "quick": "Shown as large buttons on the home page, e.g. modes like holiday or guests.",
+          "all_off": "Which devices the button turns off: lights, plugs, TV, air conditioning, shutters … Empty = all lights. You confirm before anything switches off.",
+          "heating_sensors": "Any sensors for the heating page, e.g. flow and return temperature, hot water, pressure, gas meter. Left empty, the page shows only thermostats.",
+          "kiosk_users": "On the tablet dashboard these users see no sidebar and no header. Two small arrows bring them back.",
+          "cameras": "Empty = all cameras.",
+          "doorbell": "When it rings, the doorbell camera opens on Bento dashboards that are open, e.g. on the wall tablet.",
+          "doorbell_camera": "Camera to show when the doorbell rings.",
+          "calendars": "Upcoming appointments on the home page. Empty = all calendars except the waste calendar.",
+          "all_off_name": "e.g. \"House off\". Empty = \"All off\"."
+        }
+      },
+      "init": {
+        "title": "Bento Home",
+        "description": "What do you want to change?",
+        "menu_options": {
+          "general": "Dashboards and modules",
+          "energy": "Energy",
+          "appliances": "Appliances",
+          "extras": "More",
+          "layout": "Start page"
+        }
+      },
+      "layout": {
+        "title": "Start page",
+        "description": "What should the start page show? Items you leave out stay reachable through their pages, e.g. cameras, but take no space. On the tablet the remaining tiles share the space so nothing looks empty.",
+        "data": {
+          "home_phone": "Phone",
+          "home_tablet": "Tablet"
+        },
+        "data_description": {
+          "home_phone": "The order is fixed to keep it tidy.",
+          "home_tablet": "Less is more here: everything has to fit one screen without scrolling."
+        }
+      }
+    },
+    "error": {
+      "no_dashboard": "Choose at least one dashboard."
+    }
+  },
+  "selector": {
+    "dashboards": {
+      "options": {
+        "phone": "Phone",
+        "tablet": "Tablet"
+      }
+    },
+    "modules": {
+      "options": {
+        "rooms": "Rooms",
+        "energy": "Energy",
+        "climate": "Heating & climate",
+        "waste": "Waste collection",
+        "appliances": "Appliances (washer, dryer, dish washer)",
+        "covers": "Shutters & garage",
+        "locks": "Doors & locks",
+        "quick": "Quick access",
+        "search": "Device search",
+        "security": "Security",
+        "cameras": "Cameras",
+        "media": "Media",
+        "persons": "People at home",
+        "maintenance": "Maintenance (batteries, updates)",
+        "robots": "Robots (vacuum, mower)",
+        "agenda": "Appointments"
+      }
+    },
+    "home_items": {
+      "options": {
+        "persons": "People at home",
+        "search": "Device search",
+        "agenda": "Appointments",
+        "waste": "Waste collection",
+        "garages": "Garage doors",
+        "rooms": "Rooms",
+        "media": "Media (only while playing)",
+        "devices": "Appliances & robots",
+        "energy": "Energy flow",
+        "sc_security": "Security tile",
+        "sc_cameras": "Cameras tile",
+        "sc_maintenance": "Maintenance tile",
+        "sc_heating": "Heating tile",
+        "sc_covers": "Shutters up/down tiles",
+        "sc_all_off": "\"All off\" tile",
+        "sc_doors": "Doors tile",
+        "sc_quick": "Your own quick buttons"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "washer": {
+        "name": "Washing machine",
+        "state": {
+          "off": "Off",
+          "running": "Running",
+          "finished": "Finished"
+        }
+      },
+      "dryer": {
+        "name": "Dryer",
+        "state": {
+          "off": "Off",
+          "running": "Running",
+          "finished": "Finished"
+        }
+      },
+      "dishwasher": {
+        "name": "Dish washer",
+        "state": {
+          "off": "Off",
+          "running": "Running",
+          "finished": "Finished"
+        }
+      }
+    }
+  }
+}

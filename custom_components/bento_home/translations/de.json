@@ -1,0 +1,373 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Dashboards und Module",
+        "description": "Bento Home baut aus deinen Geräten ein Handy- und ein Tablet-Dashboard. Das meiste wird automatisch erkannt, die nächsten Schritte zeigen, was gefunden wurde.",
+        "data": {
+          "dashboards": "Dashboards",
+          "modules": "Module",
+          "weather": "Wetter"
+        },
+        "data_description": {
+          "dashboards": "Handy: eine Spalte, gemacht für die Home-Assistant-App. Tablet: passt ohne Scrollen auf ein Wandtablet. Eins oder beide wählen.",
+          "modules": "Bereiche, die das Dashboard zeigen soll. Lässt sich jederzeit ändern.",
+          "weather": "Steht neben der Uhr. Jede Wetter-Entität, z. B. von Met.no."
+        }
+      },
+      "energy": {
+        "title": "Energie",
+        "description": "Wo möglich aus deinen Energie-Einstellungen übernommen. Felder, die du nicht hast, einfach leer lassen.",
+        "data": {
+          "grid_power": "Netzleistung (W)",
+          "grid_export_power": "Einspeiseleistung (W)",
+          "solar_power": "Solarleistung (W)",
+          "battery_power": "Akkuleistung (W)",
+          "battery_charge_power": "Akku-Ladeleistung (W)",
+          "battery_soc": "Akkustand (%)",
+          "home_power": "Hausverbrauch (W)",
+          "ev_power": "Wallbox (W)",
+          "consumers": "Großverbraucher",
+          "consumer_threshold": "Großverbraucher anzeigen ab"
+        },
+        "data_description": {
+          "grid_power": "Leistungssensor in Watt. Positiv = Bezug aus dem Netz. Wird er beim Einspeisen negativ, das nächste Feld leer lassen.",
+          "grid_export_power": "Nur wenn dein Zähler die Einspeisung als eigenen Sensor liefert (positive Werte).",
+          "solar_power": "Aktuelle Leistung der PV-Anlage in Watt. Mehrere Sensoren (z. B. Dach und Balkon) werden addiert.",
+          "battery_power": "Positiv = Entladen, negativ = Laden. Bei getrennten Sensoren hier den Entlade-Sensor eintragen.",
+          "battery_charge_power": "Nur wenn das Laden als eigener Sensor geliefert wird (positive Werte).",
+          "battery_soc": "Ladestand in Prozent.",
+          "home_power": "Optional. Bleibt es leer, wird es aus Netz, Solar und Akku berechnet.",
+          "ev_power": "Optional. Ladeleistung deiner Wallbox.",
+          "consumers": "Leistungssensoren (W) von Geräten mit hohem Verbrauch, z. B. Klimaanlagen, Wärmepumpe, Sauna. Jedes erscheint unter „Läuft gerade“ nur, solange es Strom zieht.",
+          "consumer_threshold": "Darunter gilt ein Gerät als aus."
+        }
+      },
+      "appliances": {
+        "title": "Geräte",
+        "description": "Bento Home zeigt, ob ein Programm läuft, und legt einen Status-Sensor an (aus / läuft / fertig), den du in Automationen nutzen kannst, z. B. für eine Benachrichtigung.",
+        "sections": {
+          "washer": {
+            "name": "Waschmaschine",
+            "data": {
+              "power": "Leistungssensor (W)",
+              "energy": "Energiesensor (kWh)",
+              "finish_delay": "Fertig nach"
+            },
+            "data_description": {
+              "power": "Aktuelle Leistung in Watt, z. B. von einer Zwischensteckdose. Daraus wird erkannt, ob ein Programm läuft.",
+              "energy": "Optional. Gesamtenergie in kWh (ein Zähler, der nur steigt), für den Tagesverbrauch.",
+              "finish_delay": "Minuten fast ohne Leistung, bis das Programm als fertig gilt. Länger heißt weniger Fehlalarme bei Pausen."
+            }
+          },
+          "dryer": {
+            "name": "Trockner",
+            "data": {
+              "power": "Leistungssensor (W)",
+              "energy": "Energiesensor (kWh)",
+              "finish_delay": "Fertig nach"
+            },
+            "data_description": {
+              "power": "Aktuelle Leistung in Watt, z. B. von einer Zwischensteckdose. Daraus wird erkannt, ob ein Programm läuft.",
+              "energy": "Optional. Gesamtenergie in kWh (ein Zähler, der nur steigt), für den Tagesverbrauch.",
+              "finish_delay": "Minuten fast ohne Leistung, bis das Programm als fertig gilt. Länger heißt weniger Fehlalarme bei Pausen."
+            }
+          },
+          "dishwasher": {
+            "name": "Spülmaschine",
+            "data": {
+              "power": "Leistungssensor (W)",
+              "energy": "Energiesensor (kWh)",
+              "finish_delay": "Fertig nach"
+            },
+            "data_description": {
+              "power": "Aktuelle Leistung in Watt, z. B. von einer Zwischensteckdose. Daraus wird erkannt, ob ein Programm läuft.",
+              "energy": "Optional. Gesamtenergie in kWh (ein Zähler, der nur steigt), für den Tagesverbrauch.",
+              "finish_delay": "Minuten fast ohne Leistung, bis das Programm als fertig gilt. Länger heißt weniger Fehlalarme bei Pausen. Spülmaschinen trocknen lange fast ohne Strom."
+            }
+          }
+        }
+      },
+      "extras": {
+        "title": "Weiteres",
+        "description": "Alles hier ist optional.",
+        "data": {
+          "hidden_areas": "Bereiche ausblenden",
+          "waste_calendar": "Müllkalender",
+          "covers": "Rollläden für „Alle hoch / runter“",
+          "door_openers": "Türöffner",
+          "quick": "Schnellzugriff",
+          "all_off": "„Alles aus“ schaltet aus",
+          "heating_sensors": "Heizungswerte",
+          "kiosk_users": "Vollbild für diese Benutzer",
+          "cameras": "Kameras",
+          "doorbell": "Klingel",
+          "doorbell_camera": "Kamera an der Klingel",
+          "calendars": "Kalender",
+          "all_off_name": "Name für „Alles aus“"
+        },
+        "data_description": {
+          "hidden_areas": "Räume kommen aus deinen Home-Assistant-Bereichen, in der Reihenfolge unter Einstellungen → Bereiche. Hier ausblenden, was nicht erscheinen soll.",
+          "waste_calendar": "Am besten mit der Integration Waste Collection Schedule (Marketplace). Jeder andere Kalender mit Abholterminen geht auch.",
+          "covers": "Diese fahren gemeinsam. Garagentore werden automatisch erkannt.",
+          "door_openers": "Schlösser werden automatisch erkannt. Hier Schalter oder Taster ergänzen, die eine Tür öffnen, z. B. einen Summer.",
+          "quick": "Erscheinen als große Tasten auf der Startseite, z. B. Modi wie Urlaub oder Besuch.",
+          "all_off": "Welche Geräte die Taste ausschaltet: Licht, Steckdosen, TV, Klima, Rollläden … Leer = alle Lichter. Vor dem Ausschalten wird nachgefragt.",
+          "heating_sensors": "Beliebige Sensoren für die Heizungsseite, z. B. Vor- und Rücklauf, Warmwasser, Druck, Gaszähler. Bleibt es leer, zeigt die Seite nur die Thermostate.",
+          "kiosk_users": "Diese Benutzer sehen im Tablet-Dashboard keine Seitenleiste und keine Kopfzeile. Zwei kleine Pfeile holen sie zurück.",
+          "cameras": "Leer = alle Kameras.",
+          "doorbell": "Beim Klingeln öffnet sich die Klingelkamera auf geöffneten Bento-Dashboards, z. B. am Wandtablet.",
+          "doorbell_camera": "Diese Kamera erscheint, wenn es klingelt.",
+          "calendars": "Nächste Termine auf der Startseite. Leer = alle Kalender außer dem Müllkalender.",
+          "all_off_name": "z. B. „Wohnung aus“ oder „Haus aus“. Leer = „Alles aus“."
+        }
+      },
+      "layout": {
+        "title": "Startseite",
+        "description": "Was soll auf der Startseite stehen? Abgewähltes bleibt erreichbar, z. B. Kameras über ihre Seite, nimmt aber keinen Platz weg. Auf dem Tablet teilen sich die übrigen Kacheln den Platz, damit nichts leer wirkt.",
+        "data": {
+          "home_phone": "Handy",
+          "home_tablet": "Tablet"
+        },
+        "data_description": {
+          "home_phone": "Reihenfolge ist fest, damit es aufgeräumt bleibt.",
+          "home_tablet": "Weniger ist hier mehr: Alles muss ohne Scrollen auf einen Bildschirm passen."
+        }
+      }
+    },
+    "error": {
+      "no_dashboard": "Wähle mindestens ein Dashboard."
+    },
+    "abort": {
+      "single_instance_allowed": "Bento Home ist schon eingerichtet. Änderungen unter „Konfigurieren“."
+    }
+  },
+  "options": {
+    "step": {
+      "general": {
+        "title": "Dashboards und Module",
+        "description": "Bento Home baut aus deinen Geräten ein Handy- und ein Tablet-Dashboard. Das meiste wird automatisch erkannt, die nächsten Schritte zeigen, was gefunden wurde.",
+        "data": {
+          "dashboards": "Dashboards",
+          "modules": "Module",
+          "weather": "Wetter"
+        },
+        "data_description": {
+          "dashboards": "Handy: eine Spalte, gemacht für die Home-Assistant-App. Tablet: passt ohne Scrollen auf ein Wandtablet. Eins oder beide wählen.",
+          "modules": "Bereiche, die das Dashboard zeigen soll. Lässt sich jederzeit ändern.",
+          "weather": "Steht neben der Uhr. Jede Wetter-Entität, z. B. von Met.no."
+        }
+      },
+      "energy": {
+        "title": "Energie",
+        "description": "Wo möglich aus deinen Energie-Einstellungen übernommen. Felder, die du nicht hast, einfach leer lassen.",
+        "data": {
+          "grid_power": "Netzleistung (W)",
+          "grid_export_power": "Einspeiseleistung (W)",
+          "solar_power": "Solarleistung (W)",
+          "battery_power": "Akkuleistung (W)",
+          "battery_charge_power": "Akku-Ladeleistung (W)",
+          "battery_soc": "Akkustand (%)",
+          "home_power": "Hausverbrauch (W)",
+          "ev_power": "Wallbox (W)",
+          "consumers": "Großverbraucher",
+          "consumer_threshold": "Großverbraucher anzeigen ab"
+        },
+        "data_description": {
+          "grid_power": "Leistungssensor in Watt. Positiv = Bezug aus dem Netz. Wird er beim Einspeisen negativ, das nächste Feld leer lassen.",
+          "grid_export_power": "Nur wenn dein Zähler die Einspeisung als eigenen Sensor liefert (positive Werte).",
+          "solar_power": "Aktuelle Leistung der PV-Anlage in Watt. Mehrere Sensoren (z. B. Dach und Balkon) werden addiert.",
+          "battery_power": "Positiv = Entladen, negativ = Laden. Bei getrennten Sensoren hier den Entlade-Sensor eintragen.",
+          "battery_charge_power": "Nur wenn das Laden als eigener Sensor geliefert wird (positive Werte).",
+          "battery_soc": "Ladestand in Prozent.",
+          "home_power": "Optional. Bleibt es leer, wird es aus Netz, Solar und Akku berechnet.",
+          "ev_power": "Optional. Ladeleistung deiner Wallbox.",
+          "consumers": "Leistungssensoren (W) von Geräten mit hohem Verbrauch, z. B. Klimaanlagen, Wärmepumpe, Sauna. Jedes erscheint unter „Läuft gerade“ nur, solange es Strom zieht.",
+          "consumer_threshold": "Darunter gilt ein Gerät als aus."
+        }
+      },
+      "appliances": {
+        "title": "Geräte",
+        "description": "Bento Home zeigt, ob ein Programm läuft, und legt einen Status-Sensor an (aus / läuft / fertig), den du in Automationen nutzen kannst, z. B. für eine Benachrichtigung.",
+        "sections": {
+          "washer": {
+            "name": "Waschmaschine",
+            "data": {
+              "power": "Leistungssensor (W)",
+              "energy": "Energiesensor (kWh)",
+              "finish_delay": "Fertig nach"
+            },
+            "data_description": {
+              "power": "Aktuelle Leistung in Watt, z. B. von einer Zwischensteckdose. Daraus wird erkannt, ob ein Programm läuft.",
+              "energy": "Optional. Gesamtenergie in kWh (ein Zähler, der nur steigt), für den Tagesverbrauch.",
+              "finish_delay": "Minuten fast ohne Leistung, bis das Programm als fertig gilt. Länger heißt weniger Fehlalarme bei Pausen."
+            }
+          },
+          "dryer": {
+            "name": "Trockner",
+            "data": {
+              "power": "Leistungssensor (W)",
+              "energy": "Energiesensor (kWh)",
+              "finish_delay": "Fertig nach"
+            },
+            "data_description": {
+              "power": "Aktuelle Leistung in Watt, z. B. von einer Zwischensteckdose. Daraus wird erkannt, ob ein Programm läuft.",
+              "energy": "Optional. Gesamtenergie in kWh (ein Zähler, der nur steigt), für den Tagesverbrauch.",
+              "finish_delay": "Minuten fast ohne Leistung, bis das Programm als fertig gilt. Länger heißt weniger Fehlalarme bei Pausen."
+            }
+          },
+          "dishwasher": {
+            "name": "Spülmaschine",
+            "data": {
+              "power": "Leistungssensor (W)",
+              "energy": "Energiesensor (kWh)",
+              "finish_delay": "Fertig nach"
+            },
+            "data_description": {
+              "power": "Aktuelle Leistung in Watt, z. B. von einer Zwischensteckdose. Daraus wird erkannt, ob ein Programm läuft.",
+              "energy": "Optional. Gesamtenergie in kWh (ein Zähler, der nur steigt), für den Tagesverbrauch.",
+              "finish_delay": "Minuten fast ohne Leistung, bis das Programm als fertig gilt. Länger heißt weniger Fehlalarme bei Pausen. Spülmaschinen trocknen lange fast ohne Strom."
+            }
+          }
+        }
+      },
+      "extras": {
+        "title": "Weiteres",
+        "description": "Alles hier ist optional.",
+        "data": {
+          "hidden_areas": "Bereiche ausblenden",
+          "waste_calendar": "Müllkalender",
+          "covers": "Rollläden für „Alle hoch / runter“",
+          "door_openers": "Türöffner",
+          "quick": "Schnellzugriff",
+          "all_off": "„Alles aus“ schaltet aus",
+          "heating_sensors": "Heizungswerte",
+          "kiosk_users": "Vollbild für diese Benutzer",
+          "cameras": "Kameras",
+          "doorbell": "Klingel",
+          "doorbell_camera": "Kamera an der Klingel",
+          "calendars": "Kalender",
+          "all_off_name": "Name für „Alles aus“"
+        },
+        "data_description": {
+          "hidden_areas": "Räume kommen aus deinen Home-Assistant-Bereichen, in der Reihenfolge unter Einstellungen → Bereiche. Hier ausblenden, was nicht erscheinen soll.",
+          "waste_calendar": "Am besten mit der Integration Waste Collection Schedule (Marketplace). Jeder andere Kalender mit Abholterminen geht auch.",
+          "covers": "Diese fahren gemeinsam. Garagentore werden automatisch erkannt.",
+          "door_openers": "Schlösser werden automatisch erkannt. Hier Schalter oder Taster ergänzen, die eine Tür öffnen, z. B. einen Summer.",
+          "quick": "Erscheinen als große Tasten auf der Startseite, z. B. Modi wie Urlaub oder Besuch.",
+          "all_off": "Welche Geräte die Taste ausschaltet: Licht, Steckdosen, TV, Klima, Rollläden … Leer = alle Lichter. Vor dem Ausschalten wird nachgefragt.",
+          "heating_sensors": "Beliebige Sensoren für die Heizungsseite, z. B. Vor- und Rücklauf, Warmwasser, Druck, Gaszähler. Bleibt es leer, zeigt die Seite nur die Thermostate.",
+          "kiosk_users": "Diese Benutzer sehen im Tablet-Dashboard keine Seitenleiste und keine Kopfzeile. Zwei kleine Pfeile holen sie zurück.",
+          "cameras": "Leer = alle Kameras.",
+          "doorbell": "Beim Klingeln öffnet sich die Klingelkamera auf geöffneten Bento-Dashboards, z. B. am Wandtablet.",
+          "doorbell_camera": "Diese Kamera erscheint, wenn es klingelt.",
+          "calendars": "Nächste Termine auf der Startseite. Leer = alle Kalender außer dem Müllkalender.",
+          "all_off_name": "z. B. „Wohnung aus“ oder „Haus aus“. Leer = „Alles aus“."
+        }
+      },
+      "init": {
+        "title": "Bento Home",
+        "description": "Was möchtest du ändern?",
+        "menu_options": {
+          "general": "Dashboards und Module",
+          "energy": "Energie",
+          "appliances": "Geräte",
+          "extras": "Weiteres",
+          "layout": "Startseite"
+        }
+      },
+      "layout": {
+        "title": "Startseite",
+        "description": "Was soll auf der Startseite stehen? Abgewähltes bleibt erreichbar, z. B. Kameras über ihre Seite, nimmt aber keinen Platz weg. Auf dem Tablet teilen sich die übrigen Kacheln den Platz, damit nichts leer wirkt.",
+        "data": {
+          "home_phone": "Handy",
+          "home_tablet": "Tablet"
+        },
+        "data_description": {
+          "home_phone": "Reihenfolge ist fest, damit es aufgeräumt bleibt.",
+          "home_tablet": "Weniger ist hier mehr: Alles muss ohne Scrollen auf einen Bildschirm passen."
+        }
+      }
+    },
+    "error": {
+      "no_dashboard": "Wähle mindestens ein Dashboard."
+    }
+  },
+  "selector": {
+    "dashboards": {
+      "options": {
+        "phone": "Handy",
+        "tablet": "Tablet"
+      }
+    },
+    "modules": {
+      "options": {
+        "rooms": "Räume",
+        "energy": "Energie",
+        "climate": "Heizung & Klima",
+        "waste": "Müllabholung",
+        "appliances": "Geräte (Waschmaschine, Trockner, Spülmaschine)",
+        "covers": "Rollläden & Garage",
+        "locks": "Türen & Schlösser",
+        "quick": "Schnellzugriff",
+        "search": "Gerätesuche",
+        "security": "Sicherheit",
+        "cameras": "Kameras",
+        "media": "Medien",
+        "persons": "Wer ist zuhause",
+        "maintenance": "Wartung (Batterien, Updates)",
+        "robots": "Roboter (Sauger, Mäher)",
+        "agenda": "Termine"
+      }
+    },
+    "home_items": {
+      "options": {
+        "persons": "Wer ist zuhause",
+        "search": "Gerätesuche",
+        "agenda": "Termine",
+        "waste": "Müllabholung",
+        "garages": "Garagentore",
+        "rooms": "Räume",
+        "media": "Medien (nur wenn etwas läuft)",
+        "devices": "Geräte & Roboter",
+        "energy": "Energiefluss",
+        "sc_security": "Kachel Sicherheit",
+        "sc_cameras": "Kachel Kameras",
+        "sc_maintenance": "Kachel Wartung",
+        "sc_heating": "Kachel Heizung",
+        "sc_covers": "Kacheln Rollläden hoch/runter",
+        "sc_all_off": "Kachel „Alles aus“",
+        "sc_doors": "Kachel Türen",
+        "sc_quick": "Eigene Schnellzugriffe"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "washer": {
+        "name": "Waschmaschine",
+        "state": {
+          "off": "Aus",
+          "running": "Läuft",
+          "finished": "Fertig"
+        }
+      },
+      "dryer": {
+        "name": "Trockner",
+        "state": {
+          "off": "Aus",
+          "running": "Läuft",
+          "finished": "Fertig"
+        }
+      },
+      "dishwasher": {
+        "name": "Spülmaschine",
+        "state": {
+          "off": "Aus",
+          "running": "Läuft",
+          "finished": "Fertig"
+        }
+      }
+    }
+  }
+}

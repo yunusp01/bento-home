@@ -1,0 +1,188 @@
+"""Bento Home: ready-made phone and tablet dashboards that set themselves up."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import voluptuous as vol
+
+from homeassistant.components import websocket_api
+from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import config_validation as cv, entity_registry as er
+from homeassistant.helpers.storage import Store
+from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
+
+from .const import (
+    APPLIANCES,
+    CONF_DASHBOARDS,
+    CONF_ENERGY,
+    CONF_POWER,
+    DASHBOARD_MODES,
+    DASHBOARD_URLS,
+    DOMAIN,
+    EVENT_UPDATED,
+    JS_FILE,
+    STORAGE_KEY,
+    STORAGE_VERSION,
+    URL_BASE,
+)
+
+PLATFORMS: list[Platform] = [Platform.SENSOR]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+type BentoConfigEntry = ConfigEntry[BentoData]
+
+
+@dataclass
+class BentoData:
+    """Runtime data of the single config entry."""
+
+    store: Store[dict[str, Any]]
+    created: set[str] = field(default_factory=set)
+    wanted: set[str] = field(default_factory=set)
+    js_url: str = ""
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Serve the frontend file and register the websocket commands once."""
+    await hass.http.async_register_static_paths(
+        [StaticPathConfig(URL_BASE, str(Path(__file__).parent / "frontend"), cache_headers=False)]
+    )
+    websocket_api.async_register_command(hass, ws_config)
+    websocket_api.async_register_command(hass, ws_dashboard_status)
+    websocket_api.async_register_command(hass, ws_dashboard_mark)
+    return True
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> bool:
+    """Load the dashboards' code into every browser and set up the sensors."""
+    integration = await async_get_integration(hass, DOMAIN)
+    store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
+    stored = await store.async_load() or {}
+    data = BentoData(
+        store=store,
+        created=set(stored.get("created", [])),
+        wanted=set(entry.options.get(CONF_DASHBOARDS, [])),
+        js_url=f"{URL_BASE}/{JS_FILE}?v={integration.version}",
+    )
+    entry.runtime_data = data
+    add_extra_js_url(hass, data.js_url)
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    return True
+
+
+async def _async_options_updated(hass: HomeAssistant, entry: BentoConfigEntry) -> None:
+    """A dashboard switched on again may be created again."""
+    data = entry.runtime_data
+    wanted = set(entry.options.get(CONF_DASHBOARDS, []))
+    newly = wanted - data.wanted
+    if newly & data.created:
+        data.created -= newly
+        await data.store.async_save({"created": sorted(data.created)})
+    data.wanted = wanted
+    await hass.config_entries.async_reload(entry.entry_id)
+    # Open admin browsers create or remove dashboards and rebuild the open one.
+    hass.bus.async_fire(EVENT_UPDATED)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> bool:
+    """Stop loading the frontend code and remove the sensors."""
+    remove_extra_js_url(hass, entry.runtime_data.js_url)
+    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+@callback
+def _entry(hass: HomeAssistant) -> BentoConfigEntry | None:
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    return entries[0] if entries else None
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/config"})
+@websocket_api.async_response
+async def ws_config(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Everything the dashboards need to build themselves."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Bento Home is not set up")
+        return
+    integration = await async_get_integration(hass, DOMAIN)
+    ent_reg = er.async_get(hass)
+    appliances = []
+    for kind in APPLIANCES:
+        conf = entry.options.get(kind)
+        if not isinstance(conf, dict) or not conf.get(CONF_POWER):
+            continue
+        appliances.append(
+            {
+                "kind": kind,
+                "power": conf[CONF_POWER],
+                "energy": conf.get(CONF_ENERGY),
+                "status": ent_reg.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{kind}"),
+            }
+        )
+    connection.send_result(
+        msg["id"],
+        {
+            "version": integration.version,
+            "options": dict(entry.options),
+            "appliances": appliances,
+            "urls": DASHBOARD_URLS,
+        },
+    )
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/dashboards/status"})
+@websocket_api.require_admin
+@callback
+def ws_dashboard_status(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Which dashboards should exist and which were created before."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_result(msg["id"], {"wanted": [], "created": [], "urls": DASHBOARD_URLS})
+        return
+    connection.send_result(
+        msg["id"],
+        {
+            "wanted": sorted(entry.runtime_data.wanted),
+            "created": sorted(entry.runtime_data.created),
+            "urls": DASHBOARD_URLS,
+        },
+    )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/dashboards/mark",
+        vol.Required("mode"): vol.In(DASHBOARD_MODES),
+        vol.Required("created"): bool,
+    }
+)
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_dashboard_mark(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Remember that the browser created or removed a dashboard."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Bento Home is not set up")
+        return
+    data = entry.runtime_data
+    if msg["created"]:
+        data.created.add(msg["mode"])
+    else:
+        data.created.discard(msg["mode"])
+    await data.store.async_save({"created": sorted(data.created)})
+    connection.send_result(msg["id"])
