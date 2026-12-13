@@ -6,7 +6,7 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.3.2";
+const VERSION = "0.3.3";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */
@@ -162,7 +162,7 @@ const entityName = (hass, id) => {
   let name = s?.attributes.friendly_name || id;
   // "Waschmaschine Leistung" → "Waschmaschine": prefer the device name for power sensors.
   if (devName && /power|leistung|energy|energie|verbrauch/i.test(name)) name = devName;
-  return name.replace(/\s+(power|leistung|aktuelle leistung|current power)$/i, "");
+  return name.replace(/\s+(power|leistung|aktuelle leistung|current power|cover|state)$/i, "");
 };
 const areaOf = (hass, id) => {
   const e = hass.entities?.[id];
@@ -348,9 +348,21 @@ function buildModel(hass, cfg) {
   const updates = any("update");
   const calendars = ((o.calendars && o.calendars.length) ? o.calendars : any("calendar").filter((id) => id !== o.waste_calendar)).filter((id) => hass.states[id]);
   const roomOf = (id) => areaOf(hass, id);
+  // A garage drive's own state can be wrong; a door contact on the same device or in the same room wins.
+  const contacts = bins.filter((id) => ["garage_door", "door", "opening"].includes(dc(id)));
+  const garageContacts = {};
+  for (const cid of garages) {
+    const dev = hass.entities?.[cid]?.device_id;
+    let hit = dev ? contacts.find((id) => hass.entities?.[id]?.device_id === dev) : null;
+    if (!hit) {
+      const words = entityName(hass, cid).toLowerCase().split(/[\s_]+/).filter((w) => w.length > 2 && !/garage|tor|cover|door|gate|state/.test(w));
+      hit = contacts.find((id) => areaOf(hass, id) === areaOf(hass, cid) && (words.length ? words.every((w) => entityName(hass, id).toLowerCase().includes(w)) : dc(id) === "garage_door")) || null;
+    }
+    if (hit) garageContacts[cid] = hit;
+  }
   return {
     rooms, garages, locks, covers, allOff, consumers, appliances: apps, options: o, modules: new Set(o.modules || []),
-    safety, openings, alarms, cameras, persons, players, robots, batteries, updates, calendars, roomOf,
+    safety, openings, alarms, cameras, persons, players, robots, batteries, updates, calendars, roomOf, garageContacts,
   };
 }
 
@@ -732,12 +744,15 @@ class BentoTile extends BentoCard {
 }
 
 class BentoGarage extends BentoCard {
-  _watch() { return [this._c.entity]; }
+  _watch() { return [this._c.entity, this._c.contact].filter(Boolean); }
   getGridOptions() { return { columns: 6, rows: "auto" }; }
   _draw() {
     const h = this._hass;
     const t = tr(h);
-    const s = st(h, this._c.entity)?.state;
+    let s = st(h, this._c.entity)?.state;
+    // While the drive moves, show that; otherwise trust the contact if there is one.
+    const contact = st(h, this._c.contact)?.state;
+    if (contact && !["opening", "closing"].includes(s)) s = contact === "on" ? "open" : contact === "off" ? "closed" : s;
     const map = { open: [t.opened, T.co], closed: [t.closed, T.mint], opening: [t.opening, T.am], closing: [t.closing, T.am] };
     const [txt, col] = map[s] || ["–", T.d];
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}.card{border-radius:24px;height:${this._c.height || "70px"};padding:0 14px;display:flex;align-items:center;gap:12px}</style>
@@ -1457,7 +1472,7 @@ const tileFor = (hass, id) => {
 };
 
 const hasHeating = (hass, m) => m.modules.has("climate") && (m.rooms.some((r) => r.climates.length) || (m.options.heating_sensors || []).some((id) => hass.states[id]));
-const securityWatch = (m) => [...m.openings, ...m.locks.filter((id) => id.startsWith("lock.")), ...m.garages, ...m.safety, ...m.alarms];
+const securityWatch = (m) => [...m.openings, ...m.locks.filter((id) => id.startsWith("lock.")), ...m.garages.filter((id) => !m.garageContacts[id]), ...m.safety, ...m.alarms];
 
 function quickTiles(hass, m, path, show = () => true) {
   const t = tr(hass);
@@ -1510,7 +1525,7 @@ function securityView(hass, m, max) {
   const top = [];
   if (m.alarms.length) top.push(label(t.alarm, T.co), { type: "custom:bento-group", columns: 1, cards: m.alarms.map((id) => ({ type: "tile", entity: id, features: [{ type: "alarm-modes", modes: ["armed_home", "armed_away", "disarmed"] }] })) });
   if (m.safety.length) top.push(label(t.detectors, T.co), { type: "custom:bento-group", columns: 2, cards: m.safety.map((id) => ({ type: "tile", entity: id, color: "red", state_content: ["state", "last_changed"] })) });
-  const locks = [...m.locks.filter((id) => id.startsWith("lock.")), ...m.garages];
+  const locks = [...m.locks.filter((id) => id.startsWith("lock.")), ...m.garages.filter((id) => !m.garageContacts[id])];
   if (locks.length) top.push(label(t.locks_doors, T.mint), { type: "custom:bento-group", columns: 1, cards: locks.map((id) => tileFor(hass, id)) });
   if (top.length) sections.push({ type: "grid", cards: top });
   // Windows and doors grouped by room, rooms with something open first.
@@ -1599,7 +1614,7 @@ class BentoStrategy extends HTMLElement {
     const roomPaths = m.rooms.map((r) => ({ room: r, path: `${path}/room-${r.id}` }));
     const energyOn = m.modules.has("energy") && (o.grid_power || (o.solar_power || []).length || o.battery_power || m.consumers.length);
     const flow = energyOn ? { type: "custom:bento-flow", o, consumers: m.consumers, energyPath: `${path}/energy` } : null;
-    const garages = m.modules.has("covers") ? m.garages.map((id) => ({ type: "custom:bento-garage", entity: id })) : [];
+    const garages = m.modules.has("covers") ? m.garages.map((id) => ({ type: "custom:bento-garage", entity: id, contact: m.garageContacts[id] })) : [];
     const apps = m.modules.has("appliances") ? m.appliances.map((a) => ({ type: "custom:bento-appliance", ...a })) : [];
     // Start page items the user picked for this dashboard; nothing saved yet means everything.
     const picked = mode === "tablet" ? o.home_tablet : o.home_phone;
