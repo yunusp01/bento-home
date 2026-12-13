@@ -21,10 +21,11 @@ Räume, Heizung, Energie, Sicherheit, Kameras, Müll, Termine und mehr – im du
 4. [Einrichtung Schritt für Schritt](#einrichtung-schritt-für-schritt)
 5. [Was danach in Home Assistant entsteht](#was-danach-in-home-assistant-entsteht)
 6. [Was wann angezeigt wird](#was-wann-angezeigt-wird)
-7. [Fertig-Meldung für Waschmaschine & Co.](#fertig-meldung-für-waschmaschine--co)
-8. [Später etwas ändern](#später-etwas-ändern)
-9. [Häufige Fragen](#häufige-fragen)
-10. [Entfernen](#entfernen)
+7. [Wohin ein Tipp führt](#wohin-ein-tipp-führt) – inkl. Raum-, Energie-, Heizungs-, Sicherheits-, Kamera- und Wartungsseite
+8. [Fertig-Meldung für Waschmaschine & Co.](#fertig-meldung-für-waschmaschine--co)
+9. [Später etwas ändern](#später-etwas-ändern)
+10. [Häufige Fragen](#häufige-fragen)
+11. [Entfernen](#entfernen)
 
 ---
 
@@ -314,9 +315,85 @@ Oben die Alarmanlage mit Scharf/Unscharf, die Melder sowie Schlösser und Tore. 
 
 Klingelt es, öffnet sich **auf jedem gerade geöffneten Bento-Dashboard** (z. B. dem Wandtablet) das Livebild der Klingelkamera. Es schließt sich nach 90 Sekunden von selbst oder per Tipp daneben. Auf anderen Seiten von Home Assistant erscheint es nicht.
 
-### Unterseiten
+## Wohin ein Tipp führt
 
-Jede Unterseite (Raum, Energie, Heizung, Sicherheit, Kameras, Wartung) hat oben einen **„Start“-Knopf**, auch im Vollbild ohne Kopfzeile.
+Fast alles auf dem Dashboard lässt sich antippen. Tippt man auf ein Gerät, öffnet sich das **Detailfenster von Home Assistant** mit Steuerung und Verlauf. Tippt man auf eine Kachel, die für einen Bereich steht, öffnet sich dessen **Unterseite**.
+
+### Startseite
+
+| Wo du tippst | Was passiert |
+|---|---|
+| **Wetter** in der Uhr | Wettervorhersage der nächsten Tage |
+| **Person** (Kreis oben rechts) | Wo die Person ist, mit Verlauf |
+| **Roter Alarm-Hinweis** | Der auslösende Melder |
+| **Gerätesuche** | Namen eintippen, Treffer antippen → Geräteseite in Home Assistant. Mit Enter öffnet sich der erste Treffer. |
+| **Termine** | Kalender von Home Assistant |
+| **Müllabholung** | Der Müllkalender mit allen Terminen |
+| **Garagentor** | Rückfrage, dann fährt das Tor |
+| **Raumkachel** (freie Fläche) | **Raumseite** mit allem aus diesem Raum |
+| Heizkörper- oder Klima-Symbol in der Raumkachel | **Thermostat** – Temperatur und Modus direkt ändern |
+| Fenster-Symbol | Der offene Kontakt mit Verlauf (seit wann offen) |
+| Glühbirne | **Liste aller Lichter** des Raums – an/aus und Helligkeit direkt im Fenster |
+| CO₂- oder Feuchte-Symbol | Der Sensor mit Verlauf |
+| Gerät läuft / Fertig | Status-Sensor mit Start- und Endzeit |
+| **Gerätekachel** (Waschmaschine usw.) | Status-Sensor mit Verlauf |
+| **Roboter** | Roboter-Steuerung: starten, anhalten, zur Station schicken |
+| **Medien**: Bild oder Titel | Mediaplayer mit Lautstärke, Quelle usw. |
+| Medien: ⏯ / ⏭ | Play/Pause bzw. nächster Titel, ohne Fenster |
+| **Energiefluss: Haus** in der Mitte | **Energieseite** |
+| Energiefluss: Solar, Netz, Akku oder Auto | Der Sensor mit Verlauf |
+| Ein Gerät unter „Läuft gerade“ | Dessen Leistungssensor mit Verlauf |
+| Streifen „Läuft gerade“ (ohne Energiefluss) | **Energieseite** |
+| Tasten | siehe [Tasten](#tasten) |
+
+### Raumseite
+
+Oben Name, Temperatur, Luftfeuchte und ob alles zu ist (Tipp auf einen Wert → Verlauf). Darunter alles aus dem Raum, sortiert nach Art:
+
+- **Fenster & Türen** – Zustand und seit wann; Tipp → Verlauf.
+- **Heizung & Klima** – jedes Thermostat mit **− / +** für die Solltemperatur direkt auf der Kachel; Klimaanlagen zusätzlich mit Tasten für den **Modus** (Heizen, Kühlen, Lüften …). Tipp auf die Kachel → alle Einstellungen.
+- **Licht** – Tipp aufs Symbol schaltet, der **Schieberegler** stellt die Helligkeit, Tipp auf die Kachel öffnet Farbe usw.
+- **Rollläden** – Tasten **hoch / stopp / runter**.
+- **Geräte** – Steckdosen, Lüfter, Fernseher, Saugroboter … Tipp aufs Symbol schaltet.
+
+### Energieseite
+
+| Bereich | Was du siehst | Antippen |
+|---|---|---|
+| **Energiefluss** | Wie auf der Startseite, groß | Kreise → Sensor mit Verlauf |
+| **Heute** | Netzbezug, Einspeisung, Solar-Ertrag, Hausverbrauch, Akku geladen/entladen – sowie Gas und Wasser, falls im Energie-Dashboard eingerichtet | – |
+| **Verbrauch heute** | Jedes Gerät aus dem Energie-Dashboard mit seinem Verbrauch von heute, größter zuerst | Gerät → Verlauf |
+| **Verlauf** | Diagramme von Home Assistant: Verbrauch nach Stunden bzw. Tagen und nach Geräten | Oben den **Zeitraum** wählen (Tag, Woche, Monat, Jahr) und mit den Pfeilen blättern |
+
+Die Werte unter „Heute“ und „Verbrauch heute“ kommen aus dem **Energie-Dashboard** von Home Assistant (*Einstellungen → Dashboards → Energie*). Ist es nicht eingerichtet, bleiben diese Bereiche leer.
+
+### Heizungsseite
+
+- **Ein Abschnitt pro Raum** mit allen Thermostaten und Klimaanlagen – Solltemperatur mit **− / +**, Klimaanlagen mit Modus-Tasten.
+- **Heizungswerte** (aus Schritt 5) als Kacheln – Tipp → Verlauf – und darunter ein **Verlauf der letzten 72 Stunden**, getrennt nach Einheit (°C, bar …).
+
+### Sicherheitsseite
+
+- **Alarmanlage** mit Tasten **Zuhause / Abwesend / Unscharf**.
+- **Melder** mit Zustand und letzter Änderung.
+- **Schlösser & Tore** – Schlösser **auf- und zusperren** direkt auf der Kachel.
+- **Fenster & Türen nach Raum** – Räume mit etwas Offenem zuerst; Tipp → seit wann offen.
+
+### Kameraseite
+
+Alle Kameras als **Livebild**. Ein Tipp öffnet die Kamera **groß**, mit Vollbild und – je nach Kamera – Aufnahme- oder Steuerfunktionen.
+
+### Wartungsseite
+
+- **Update** antippen → Fenster mit **Installieren**.
+- **Reparaturhinweise** → Liste in den Einstellungen.
+- **Batterie** antippen → Gerät mit Verlauf (wie schnell sie sich leert).
+
+### Überall
+
+- **„Start“** oben links auf jeder Unterseite führt zurück zur Startseite.
+- **Klingelbild**: Tipp aufs Bild → Kamera groß, Tipp daneben → schließen.
+- **Rückfragen** (Rollläden, Garage, Alles aus, Türöffner) lassen sich mit „Abbrechen“ oder Tipp daneben abbrechen.
 
 ![Sicherheit](docs/images/sicherheit.png)
 
