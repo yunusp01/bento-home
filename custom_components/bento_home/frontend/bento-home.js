@@ -6,7 +6,7 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.3.4";
+const VERSION = "0.4.0";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */
@@ -65,7 +65,7 @@ const L = {
     sure_covers_up: "Alle Rollläden öffnen?", sure_covers_down: "Alle Rollläden schließen?",
     sure_garage: "Tor bewegen?", sure_door: "Tür öffnen?", n_on: "an", n_open: "offen", n_locked: "zu",
     period: "Zeitraum", heating_values: "Heizungswerte", appliance: { washer: "Waschmaschine", dryer: "Trockner", dishwasher: "Spülmaschine" },
-    dash_phone: "Bento Handy", dash_tablet: "Bento Tablet", nothing: "Nichts zu zeigen", idle: "Gerade läuft nichts Großes",
+    dash_phone: "Bento Home Handy", dash_tablet: "Bento Home Tablet", nothing: "Nichts zu zeigen", idle: "Gerade läuft nichts Großes",
     security: "Sicherheit", all_safe: "Alles sicher", n_issues: "offen", cameras: "Kameras", media: "Medien",
     maintenance: "Wartung", robots: "Roboter", agenda: "Termine", alarm: "Alarmanlage", detectors: "Melder",
     ventilate: "Lüften", humid: "Feucht", low_battery: "Batterien", batteries: "Batteriestände", updates: "Updates",
@@ -94,7 +94,7 @@ const L = {
     sure_covers_up: "Open all shutters?", sure_covers_down: "Close all shutters?",
     sure_garage: "Move the door?", sure_door: "Open the door?", n_on: "on", n_open: "open", n_locked: "locked",
     period: "Period", heating_values: "Heating values", appliance: { washer: "Washing machine", dryer: "Dryer", dishwasher: "Dish washer" },
-    dash_phone: "Bento Phone", dash_tablet: "Bento Tablet", nothing: "Nothing to show", idle: "Nothing big is running",
+    dash_phone: "Bento Home Phone", dash_tablet: "Bento Home Tablet", nothing: "Nothing to show", idle: "Nothing big is running",
     security: "Security", all_safe: "All secure", n_issues: "open", cameras: "Cameras", media: "Media",
     maintenance: "Maintenance", robots: "Robots", agenda: "Appointments", alarm: "Alarm", detectors: "Detectors",
     ventilate: "Air out", humid: "Humid", low_battery: "Batteries", batteries: "Battery levels", updates: "Updates",
@@ -293,11 +293,15 @@ function buildModel(hass, cfg) {
   const hidden = new Set(o.hidden_areas || []);
   const floors = Object.values(hass.floors || {});
   const floorIndex = new Map(floors.map((f, i) => [f.floor_id, i]));
-  const areas = Object.values(hass.areas || {})
-    .filter((a) => !hidden.has(a.area_id))
-    .map((a, i) => ({ a, i }))
-    .sort((x, y) => (floorIndex.get(x.a.floor_id) ?? 999) - (floorIndex.get(y.a.floor_id) ?? 999) || x.i - y.i)
-    .map((x) => x.a);
+  // Rooms the user picked, in the order of the list; without a choice all areas by floor.
+  const picked = Array.isArray(o.room_areas) ? o.room_areas : null;
+  const areas = picked
+    ? picked.map((id) => hass.areas?.[id]).filter(Boolean)
+    : Object.values(hass.areas || {})
+      .filter((a) => !hidden.has(a.area_id))
+      .map((a, i) => ({ a, i }))
+      .sort((x, y) => (floorIndex.get(x.a.floor_id) ?? 999) - (floorIndex.get(y.a.floor_id) ?? 999) || x.i - y.i)
+      .map((x) => x.a);
   const byArea = new Map(areas.map((a) => [a.area_id, []]));
   for (const e of Object.values(hass.entities || {})) {
     if (!usable(hass, e)) continue;
@@ -1700,7 +1704,7 @@ class BentoStrategy extends HTMLElement {
       if (max === 1 || !v.sections?.length) v.sections?.[0]?.cards.unshift(bar);
       else v.sections.unshift({ type: "grid", column_span: max, cards: [bar] });
     }
-    return { title: mode === "tablet" ? t.dash_tablet : t.dash_phone, views };
+    return { title: (mode === "tablet" ? o.title_tablet : o.title_phone) || (mode === "tablet" ? t.dash_tablet : t.dash_phone), views };
   }
 }
 if (!customElements.get("ll-strategy-dashboard-" + STRATEGY)) customElements.define("ll-strategy-dashboard-" + STRATEGY, BentoStrategy);

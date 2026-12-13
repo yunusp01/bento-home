@@ -154,3 +154,17 @@ def home_items(modules: list[str], mode: str) -> list[str]:
         for item, needs in HOME_ITEMS.items()
         if any(m in modules for m in needs) and not (mode == MODE_TABLET and item in PHONE_ONLY_ITEMS)
     ]
+
+CONF_ROOM_AREAS: Final = "room_areas"
+CONF_TITLE_PHONE: Final = "title_phone"
+CONF_TITLE_TABLET: Final = "title_tablet"
+TITLE_KEYS: Final = {MODE_PHONE: CONF_TITLE_PHONE, MODE_TABLET: CONF_TITLE_TABLET}
+DEFAULT_TITLES: Final = {
+    "de": {MODE_PHONE: "Bento Home Handy", MODE_TABLET: "Bento Home Tablet"},
+    "en": {MODE_PHONE: "Bento Home Phone", MODE_TABLET: "Bento Home Tablet"},
+}
+
+
+def default_title(language: str | None, mode: str) -> str:
+    """Dashboard name in the user's language."""
+    return DEFAULT_TITLES["de" if (language or "").startswith("de") else "en"][mode]

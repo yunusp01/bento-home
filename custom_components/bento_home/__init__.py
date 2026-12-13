@@ -78,7 +78,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> boo
     await async_register_resource(hass, URL_BASE, data.js_url)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
-    await async_sync_dashboards(hass, data)
+    await async_sync_dashboards(hass, data, entry.options)
     return True
 
 

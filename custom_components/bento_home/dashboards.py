@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant
 
-from .const import DASHBOARD_MODES, DASHBOARD_URLS
+from .const import DASHBOARD_MODES, DASHBOARD_URLS, TITLE_KEYS, default_title
 
 if TYPE_CHECKING:
     from . import BentoData
@@ -17,10 +17,6 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 STRATEGY = "custom:bento-home"
-TITLES = {
-    "de": {"phone": "Bento Handy", "tablet": "Bento Tablet"},
-    "en": {"phone": "Bento Phone", "tablet": "Bento Tablet"},
-}
 ICONS = {"phone": "mdi:cellphone", "tablet": "mdi:tablet-dashboard"}
 
 
@@ -49,25 +45,29 @@ def _dashboard(hass: HomeAssistant, url_path: str) -> Any | None:
     return data.dashboards.get(url_path) if data else None
 
 
-async def async_sync_dashboards(hass: HomeAssistant, data: BentoData) -> bool:
+async def async_sync_dashboards(hass: HomeAssistant, data: BentoData, options: Any = None) -> bool:
     """Make the dashboards match the options. Returns False when it could not."""
     collection = _collection(hass)
     if collection is None:
         _LOGGER.debug("Dashboards collection not found; the browser will create them")
         return False
-    lang = "de" if (hass.config.language or "").startswith("de") else "en"
+    options = options or {}
     changed = False
     try:
         items = list(collection.async_items())
         for mode in DASHBOARD_MODES:
             url = DASHBOARD_URLS[mode]
             existing = next((i for i in items if i.get("url_path") == url), None)
+            title = options.get(TITLE_KEYS[mode]) or default_title(hass.config.language, mode)
             if mode in data.wanted:
+                if existing is not None and existing.get("title") != title and mode in data.created:
+                    # Renamed in the options: follow, but only for dashboards Bento created.
+                    await collection.async_update_item(existing["id"], {"title": title})
                 if existing is None and mode not in data.created:
                     await collection.async_create_item(
                         {
                             "url_path": url,
-                            "title": TITLES[lang][mode],
+                            "title": title,
                             "icon": ICONS[mode],
                             "show_in_sidebar": True,
                             "require_admin": False,

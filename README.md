@@ -42,7 +42,7 @@ Außerdem: Raumkacheln zeigen „Lüften“, wenn ein CO₂-Sensor im Raum über
 3. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bento Home**.
 4. Der Assistent zeigt, was er gefunden hat. Fehlt etwas, wählst du den Sensor aus, unter jedem Feld steht, welcher passt (Leistung in W, Energie in kWh …).
 
-Danach erscheinen **Bento Handy** und/oder **Bento Tablet** in der Seitenleiste. Ändern kannst du alles unter **Bento Home → Konfigurieren**.
+Im letzten Schritt gibst du den Dashboards ihre Namen (Standard: **Bento Home Handy** und **Bento Home Tablet**). Danach stehen sie in der Seitenleiste. Ändern kannst du alles unter **Bento Home → Konfigurieren**.
 
 ## Startseite selbst zusammenstellen
 
@@ -54,7 +54,7 @@ Jede Unterseite hat oben einen „Start“-Knopf, auch im Vollbild ohne Kopfzeil
 
 ## Tipps
 
-- **Reihenfolge der Räume** = Reihenfolge unter *Einstellungen → Bereiche*. Räume ohne Geräte werden nicht gezeigt, weitere kannst du ausblenden.
+- **Räume**: Im Schritt *Räume* sind alle gefundenen Bereiche vorausgewählt; was du abwählst, erscheint nicht. Räume ohne Geräte werden nie gezeigt.
 - **Licht an einem Schalter** (z. B. `switch.bad_licht`) wird nicht als Licht erkannt. Mit dem Helfer *Schalter als x* (Switch as X) machst du daraus ein Licht.
 - **Fertig-Meldung**: Bento Home legt pro Gerät einen Status-Sensor an (`aus`, `läuft`, `fertig`), zu finden unter *Bento Home → Entitäten*. Beispiel:
 
@@ -75,7 +75,7 @@ Jede Unterseite hat oben einen „Start“-Knopf, auch im Vollbild ohne Kopfzeil
 
 ## Entfernen
 
-Integration löschen. Die Dashboards Bento Handy und Bento Tablet löschst du unter *Einstellungen → Dashboards*.
+Integration löschen. Die beiden Bento-Home-Dashboards löschst du unter *Einstellungen → Dashboards*.
 
 ---
 
@@ -87,7 +87,7 @@ Bento Home adds a phone dashboard and/or a wall-tablet dashboard that build them
 
 Modules: rooms (with every heat source and an air-quality hint per room), security (status tile, alarm, detectors, locks, windows by room), cameras (live grid, doorbell pop-up), media, people at home, maintenance (batteries, updates, repairs), robots, appointments, energy flow with today's totals and your big consumers, heating, washer/dryer/dish washer status (creates a status sensor with `off`/`running`/`finished` and fires `bento_home_appliance_finished`), waste collection (any calendar, Waste Collection Schedule recommended), shutters and garage doors, locks and door openers, quick access with "all off", device search, optional full screen for wall-tablet users.
 
-Room order follows Settings → Areas. Change anything later under *Bento Home → Configure*.
+Pick your rooms in the *Rooms* step and name the dashboards in the last step. Change anything later under *Bento Home → Configure*.
 
 ## Development
 

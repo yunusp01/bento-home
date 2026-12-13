@@ -35,6 +35,8 @@ async def test_full_wizard(hass: HomeAssistant) -> None:
         result["flow_id"],
         {"dashboards": ["phone"], "modules": ["rooms", "energy", "appliances", "waste"], "weather": "weather.home"},
     )
+    assert result["step_id"] == "rooms"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"room_areas": []})
     assert result["step_id"] == "energy"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"consumer_threshold": 25})
     assert result["step_id"] == "appliances"
@@ -55,6 +57,9 @@ async def test_full_wizard(hass: HomeAssistant) -> None:
     keys = {str(k) for k in result["data_schema"].schema}
     assert keys == {"home_phone"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"home_phone": ["rooms", "energy"]})
+    assert result["step_id"] == "names"
+    assert {str(k) for k in result["data_schema"].schema} == {"title_phone"}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"title_phone": " Zuhause "})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     opts = result["options"]
     assert opts["home_phone"] == ["rooms", "energy"]
@@ -62,6 +67,8 @@ async def test_full_wizard(hass: HomeAssistant) -> None:
     assert opts["washer"] == {"power": "sensor.waschmaschine_power", "finish_delay": 3}
     assert "dryer" in opts and "power" not in opts["dryer"]
     assert opts["consumer_threshold"] == 25
+    assert opts["title_phone"] == "Zuhause"
+    assert opts["room_areas"] == []
 
 
 async def test_status_sensor_and_ws(hass: HomeAssistant, freezer: FrozenDateTimeFactory, hass_ws_client) -> None:
@@ -142,7 +149,7 @@ async def test_options_menu(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["general", "energy", "extras", "layout"]
+    assert result["menu_options"] == ["general", "rooms", "energy", "extras", "layout", "names"]
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "general"})
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"dashboards": ["phone", "tablet"], "modules": ["energy", "rooms", "cameras"]}
@@ -177,6 +184,8 @@ async def test_extras_cameras_and_doorbell(hass: HomeAssistant) -> None:
     offered = [o if isinstance(o, str) else o["value"] for o in tablet.config["options"]]
     assert "search" not in offered and "sc_cameras" in offered and "agenda" in offered
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"home_tablet": ["agenda"]})
+    assert result["step_id"] == "names"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"title_tablet": "Flur"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["options"]["doorbell_camera"] == "camera.haustuer"
 
@@ -196,11 +205,14 @@ async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
     conf = await dashboards["bento-tablet"].async_load(False)
     assert conf == {"strategy": {"type": "custom:bento-home", "mode": "tablet"}}
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.3.4"]
+    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.4.0"]
 
-    hass.config_entries.async_update_entry(entry, options={**entry.options, "dashboards": ["phone"]})
+    assert dashboards["bento-phone"].config["title"] == "Bento Home Phone"
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "dashboards": ["phone"], "title_phone": "Zuhause"})
     await hass.async_block_till_done()
     assert "bento-tablet" not in hass.data[LOVELACE_DATA].dashboards
+    assert hass.data[LOVELACE_DATA].dashboards["bento-phone"].config["title"] == "Zuhause"
     assert "bento-phone" in hass.data[LOVELACE_DATA].dashboards
 
 
@@ -239,7 +251,7 @@ async def test_frontend_file_is_served(hass: HomeAssistant, hass_client) -> None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_client()
-    resp = await client.get("/bento_home_static/bento-home.js?v=0.3.4")
+    resp = await client.get("/bento_home_static/bento-home.js?v=0.4.0")
     assert resp.status == 200
     body = await resp.text()
     assert "ll-strategy-dashboard-" in body

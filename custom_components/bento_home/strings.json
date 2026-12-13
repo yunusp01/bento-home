@@ -92,11 +92,10 @@
         "title": "More",
         "description": "Everything here is optional.",
         "data": {
-          "hidden_areas": "Hide areas",
           "waste_calendar": "Waste collection calendar",
           "covers": "Shutters for \"all up / all down\"",
           "door_openers": "Door openers",
-          "quick": "Quick access",
+          "quick": "Your own buttons",
           "all_off": "\"All off\" turns off",
           "heating_sensors": "Heating values",
           "kiosk_users": "Full screen for these users",
@@ -107,11 +106,10 @@
           "all_off_name": "Name for \"All off\""
         },
         "data_description": {
-          "hidden_areas": "Rooms come from your Home Assistant areas, in the order set under Settings → Areas. Hide the ones you don't want.",
           "waste_calendar": "Works best with the Waste Collection Schedule integration (Marketplace). Any calendar with pickup dates works too.",
           "covers": "These move together. Garage doors are found automatically.",
           "door_openers": "Locks are found automatically. Add switches or buttons that open a door, e.g. a buzzer.",
-          "quick": "Shown as large buttons on the home page, e.g. modes like holiday or guests.",
+          "quick": "Extra large buttons on the start page for things you switch often: e.g. the coffee machine, outdoor lights, a scene like \"Movie night\" or a script. Leave empty if you don't need any.",
           "all_off": "Which devices the button turns off: lights, plugs, TV, air conditioning, shutters … Empty = all lights. You confirm before anything switches off.",
           "heating_sensors": "Any sensors for the heating page, e.g. flow and return temperature, hot water, pressure, gas meter. Left empty, the page shows only thermostats.",
           "kiosk_users": "On the tablet dashboard these users see no sidebar and no header. Two small arrows bring them back.",
@@ -132,6 +130,28 @@
         "data_description": {
           "home_phone": "The order is fixed to keep it tidy.",
           "home_tablet": "Less is more here: everything has to fit one screen without scrolling."
+        }
+      },
+      "rooms": {
+        "title": "Rooms",
+        "description": "These rooms were found in your Home Assistant areas. Deselect the ones you don't want on the dashboard, e.g. a utility room. Rooms without devices are never shown.",
+        "data": {
+          "room_areas": "Show rooms"
+        },
+        "data_description": {
+          "room_areas": "Add areas you create later in Home Assistant here."
+        }
+      },
+      "names": {
+        "title": "Names",
+        "description": "Last step: what should the dashboards be called in the sidebar?",
+        "data": {
+          "title_phone": "Phone dashboard",
+          "title_tablet": "Tablet dashboard"
+        },
+        "data_description": {
+          "title_phone": "e.g. \"Home\" or \"My house\"",
+          "title_tablet": "e.g. \"Wall tablet\" or \"Hallway\""
         }
       }
     },
@@ -235,11 +255,10 @@
         "title": "More",
         "description": "Everything here is optional.",
         "data": {
-          "hidden_areas": "Hide areas",
           "waste_calendar": "Waste collection calendar",
           "covers": "Shutters for \"all up / all down\"",
           "door_openers": "Door openers",
-          "quick": "Quick access",
+          "quick": "Your own buttons",
           "all_off": "\"All off\" turns off",
           "heating_sensors": "Heating values",
           "kiosk_users": "Full screen for these users",
@@ -250,11 +269,10 @@
           "all_off_name": "Name for \"All off\""
         },
         "data_description": {
-          "hidden_areas": "Rooms come from your Home Assistant areas, in the order set under Settings → Areas. Hide the ones you don't want.",
           "waste_calendar": "Works best with the Waste Collection Schedule integration (Marketplace). Any calendar with pickup dates works too.",
           "covers": "These move together. Garage doors are found automatically.",
           "door_openers": "Locks are found automatically. Add switches or buttons that open a door, e.g. a buzzer.",
-          "quick": "Shown as large buttons on the home page, e.g. modes like holiday or guests.",
+          "quick": "Extra large buttons on the start page for things you switch often: e.g. the coffee machine, outdoor lights, a scene like \"Movie night\" or a script. Leave empty if you don't need any.",
           "all_off": "Which devices the button turns off: lights, plugs, TV, air conditioning, shutters … Empty = all lights. You confirm before anything switches off.",
           "heating_sensors": "Any sensors for the heating page, e.g. flow and return temperature, hot water, pressure, gas meter. Left empty, the page shows only thermostats.",
           "kiosk_users": "On the tablet dashboard these users see no sidebar and no header. Two small arrows bring them back.",
@@ -270,10 +288,12 @@
         "description": "What do you want to change?",
         "menu_options": {
           "general": "Dashboards and modules",
+          "rooms": "Rooms",
           "energy": "Energy",
           "appliances": "Appliances",
           "extras": "More",
-          "layout": "Start page"
+          "layout": "Start page",
+          "names": "Dashboard names"
         }
       },
       "layout": {
@@ -286,6 +306,28 @@
         "data_description": {
           "home_phone": "The order is fixed to keep it tidy.",
           "home_tablet": "Less is more here: everything has to fit one screen without scrolling."
+        }
+      },
+      "rooms": {
+        "title": "Rooms",
+        "description": "These rooms were found in your Home Assistant areas. Deselect the ones you don't want on the dashboard, e.g. a utility room. Rooms without devices are never shown.",
+        "data": {
+          "room_areas": "Show rooms"
+        },
+        "data_description": {
+          "room_areas": "Add areas you create later in Home Assistant here."
+        }
+      },
+      "names": {
+        "title": "Names",
+        "description": "Last step: what should the dashboards be called in the sidebar?",
+        "data": {
+          "title_phone": "Phone dashboard",
+          "title_tablet": "Tablet dashboard"
+        },
+        "data_description": {
+          "title_phone": "e.g. \"Home\" or \"My house\"",
+          "title_tablet": "e.g. \"Wall tablet\" or \"Hallway\""
         }
       }
     },
@@ -338,7 +380,7 @@
         "sc_covers": "Shutters up/down tiles",
         "sc_all_off": "\"All off\" tile",
         "sc_doors": "Doors tile",
-        "sc_quick": "Your own quick buttons"
+        "sc_quick": "Your own buttons"
       }
     }
   },

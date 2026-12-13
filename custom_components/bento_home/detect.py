@@ -7,7 +7,11 @@ import re
 from typing import Any
 
 from homeassistant.core import HomeAssistant, State
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+)
 
 from .const import (
     APPLIANCE_DISHWASHER,
@@ -71,6 +75,21 @@ def _sensors_with_class(hass: HomeAssistant, device_class: str) -> list[State]:
         for s in hass.states.async_all("sensor")
         if _device_class(s) == device_class
     ]
+
+
+def detect_room_areas(hass: HomeAssistant) -> list[str]:
+    """Areas that hold at least one visible entity, in Home Assistant's order."""
+    dev_reg = dr.async_get(hass)
+    used: set[str] = set()
+    for entry in er.async_get(hass).entities.values():
+        if entry.disabled_by or entry.hidden_by or entry.entity_category:
+            continue
+        area = entry.area_id
+        if area is None and entry.device_id and (device := dev_reg.async_get(entry.device_id)):
+            area = device.area_id
+        if area:
+            used.add(area)
+    return [area.id for area in ar.async_get(hass).async_list_areas() if area.id in used]
 
 
 def detect_first(hass: HomeAssistant, domain: str) -> str | None:

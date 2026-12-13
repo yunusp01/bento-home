@@ -92,11 +92,10 @@
         "title": "Weiteres",
         "description": "Alles hier ist optional.",
         "data": {
-          "hidden_areas": "Bereiche ausblenden",
           "waste_calendar": "Müllkalender",
           "covers": "Rollläden für „Alle hoch / runter“",
           "door_openers": "Türöffner",
-          "quick": "Schnellzugriff",
+          "quick": "Eigene Tasten",
           "all_off": "„Alles aus“ schaltet aus",
           "heating_sensors": "Heizungswerte",
           "kiosk_users": "Vollbild für diese Benutzer",
@@ -107,11 +106,10 @@
           "all_off_name": "Name für „Alles aus“"
         },
         "data_description": {
-          "hidden_areas": "Räume kommen aus deinen Home-Assistant-Bereichen, in der Reihenfolge unter Einstellungen → Bereiche. Hier ausblenden, was nicht erscheinen soll.",
           "waste_calendar": "Am besten mit der Integration Waste Collection Schedule (Marketplace). Jeder andere Kalender mit Abholterminen geht auch.",
           "covers": "Diese fahren gemeinsam. Garagentore werden automatisch erkannt.",
           "door_openers": "Schlösser werden automatisch erkannt. Hier Schalter oder Taster ergänzen, die eine Tür öffnen, z. B. einen Summer.",
-          "quick": "Erscheinen als große Tasten auf der Startseite, z. B. Modi wie Urlaub oder Besuch.",
+          "quick": "Zusätzliche große Tasten auf der Startseite für Dinge, die du oft schaltest: z. B. Kaffeemaschine, Außenbeleuchtung, eine Szene wie „Filmabend“ oder ein Skript. Leer lassen, wenn du keine brauchst.",
           "all_off": "Welche Geräte die Taste ausschaltet: Licht, Steckdosen, TV, Klima, Rollläden … Leer = alle Lichter. Vor dem Ausschalten wird nachgefragt.",
           "heating_sensors": "Beliebige Sensoren für die Heizungsseite, z. B. Vor- und Rücklauf, Warmwasser, Druck, Gaszähler. Bleibt es leer, zeigt die Seite nur die Thermostate.",
           "kiosk_users": "Diese Benutzer sehen im Tablet-Dashboard keine Seitenleiste und keine Kopfzeile. Zwei kleine Pfeile holen sie zurück.",
@@ -132,6 +130,28 @@
         "data_description": {
           "home_phone": "Reihenfolge ist fest, damit es aufgeräumt bleibt.",
           "home_tablet": "Weniger ist hier mehr: Alles muss ohne Scrollen auf einen Bildschirm passen."
+        }
+      },
+      "rooms": {
+        "title": "Räume",
+        "description": "Diese Räume hat Bento Home gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
+        "data": {
+          "room_areas": "Räume anzeigen"
+        },
+        "data_description": {
+          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu."
+        }
+      },
+      "names": {
+        "title": "Namen",
+        "description": "Zum Schluss: Wie sollen die Dashboards in der Seitenleiste heißen?",
+        "data": {
+          "title_phone": "Handy-Dashboard",
+          "title_tablet": "Tablet-Dashboard"
+        },
+        "data_description": {
+          "title_phone": "z. B. „Zuhause“ oder „Mein Haus“",
+          "title_tablet": "z. B. „Wandtablet“ oder „Flur“"
         }
       }
     },
@@ -235,11 +255,10 @@
         "title": "Weiteres",
         "description": "Alles hier ist optional.",
         "data": {
-          "hidden_areas": "Bereiche ausblenden",
           "waste_calendar": "Müllkalender",
           "covers": "Rollläden für „Alle hoch / runter“",
           "door_openers": "Türöffner",
-          "quick": "Schnellzugriff",
+          "quick": "Eigene Tasten",
           "all_off": "„Alles aus“ schaltet aus",
           "heating_sensors": "Heizungswerte",
           "kiosk_users": "Vollbild für diese Benutzer",
@@ -250,11 +269,10 @@
           "all_off_name": "Name für „Alles aus“"
         },
         "data_description": {
-          "hidden_areas": "Räume kommen aus deinen Home-Assistant-Bereichen, in der Reihenfolge unter Einstellungen → Bereiche. Hier ausblenden, was nicht erscheinen soll.",
           "waste_calendar": "Am besten mit der Integration Waste Collection Schedule (Marketplace). Jeder andere Kalender mit Abholterminen geht auch.",
           "covers": "Diese fahren gemeinsam. Garagentore werden automatisch erkannt.",
           "door_openers": "Schlösser werden automatisch erkannt. Hier Schalter oder Taster ergänzen, die eine Tür öffnen, z. B. einen Summer.",
-          "quick": "Erscheinen als große Tasten auf der Startseite, z. B. Modi wie Urlaub oder Besuch.",
+          "quick": "Zusätzliche große Tasten auf der Startseite für Dinge, die du oft schaltest: z. B. Kaffeemaschine, Außenbeleuchtung, eine Szene wie „Filmabend“ oder ein Skript. Leer lassen, wenn du keine brauchst.",
           "all_off": "Welche Geräte die Taste ausschaltet: Licht, Steckdosen, TV, Klima, Rollläden … Leer = alle Lichter. Vor dem Ausschalten wird nachgefragt.",
           "heating_sensors": "Beliebige Sensoren für die Heizungsseite, z. B. Vor- und Rücklauf, Warmwasser, Druck, Gaszähler. Bleibt es leer, zeigt die Seite nur die Thermostate.",
           "kiosk_users": "Diese Benutzer sehen im Tablet-Dashboard keine Seitenleiste und keine Kopfzeile. Zwei kleine Pfeile holen sie zurück.",
@@ -270,10 +288,12 @@
         "description": "Was möchtest du ändern?",
         "menu_options": {
           "general": "Dashboards und Module",
+          "rooms": "Räume",
           "energy": "Energie",
           "appliances": "Geräte",
           "extras": "Weiteres",
-          "layout": "Startseite"
+          "layout": "Startseite",
+          "names": "Namen der Dashboards"
         }
       },
       "layout": {
@@ -286,6 +306,28 @@
         "data_description": {
           "home_phone": "Reihenfolge ist fest, damit es aufgeräumt bleibt.",
           "home_tablet": "Weniger ist hier mehr: Alles muss ohne Scrollen auf einen Bildschirm passen."
+        }
+      },
+      "rooms": {
+        "title": "Räume",
+        "description": "Diese Räume hat Bento Home gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
+        "data": {
+          "room_areas": "Räume anzeigen"
+        },
+        "data_description": {
+          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu."
+        }
+      },
+      "names": {
+        "title": "Namen",
+        "description": "Zum Schluss: Wie sollen die Dashboards in der Seitenleiste heißen?",
+        "data": {
+          "title_phone": "Handy-Dashboard",
+          "title_tablet": "Tablet-Dashboard"
+        },
+        "data_description": {
+          "title_phone": "z. B. „Zuhause“ oder „Mein Haus“",
+          "title_tablet": "z. B. „Wandtablet“ oder „Flur“"
         }
       }
     },
@@ -338,7 +380,7 @@
         "sc_covers": "Kacheln Rollläden hoch/runter",
         "sc_all_off": "Kachel „Alles aus“",
         "sc_doors": "Kachel Türen",
-        "sc_quick": "Eigene Schnellzugriffe"
+        "sc_quick": "Eigene Tasten"
       }
     }
   },

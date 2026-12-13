@@ -59,6 +59,7 @@ from .const import (
     CONF_MODULES,
     CONF_POWER,
     CONF_QUICK,
+    CONF_ROOM_AREAS,
     CONF_SOLAR_POWER,
     CONF_WASTE_CALENDAR,
     CONF_WEATHER,
@@ -79,6 +80,8 @@ from .const import (
     MODE_PHONE,
     MODE_TABLET,
     MODULES,
+    TITLE_KEYS,
+    default_title,
     home_items,
 )
 from .detect import (
@@ -87,6 +90,7 @@ from .detect import (
     detect_covers,
     detect_doorbell,
     detect_heating_sensors,
+    detect_room_areas,
     detect_waste_calendar,
     detect_weather,
 )
@@ -96,6 +100,8 @@ STEP_ENERGY = "energy"
 STEP_APPLIANCES = "appliances"
 STEP_EXTRAS = "extras"
 STEP_LAYOUT = "layout"
+STEP_ROOMS = "rooms"
+STEP_NAMES = "names"
 HOME_KEYS = {MODE_PHONE: CONF_HOME_PHONE, MODE_TABLET: CONF_HOME_TABLET}
 
 
@@ -173,8 +179,6 @@ def _appliance_schema() -> vol.Schema:
 
 def _extras_schema(modules: list[str], dashboards: list[str], users: list[SelectOptionDict]) -> vol.Schema:
     fields: dict[Any, Any] = {}
-    if MOD_ROOMS in modules:
-        fields[vol.Optional(CONF_HIDDEN_AREAS)] = AreaSelector(AreaSelectorConfig(multiple=True))
     if MOD_WASTE in modules:
         fields[vol.Optional(CONF_WASTE_CALENDAR)] = _entities("calendar", multiple=False)
     if MOD_COVERS in modules:
@@ -202,6 +206,20 @@ def _extras_schema(modules: list[str], dashboards: list[str], users: list[Select
             SelectSelectorConfig(options=users, multiple=True, mode=SelectSelectorMode.DROPDOWN)
         )
     return vol.Schema(fields)
+
+
+def _rooms_schema() -> vol.Schema:
+    return vol.Schema({vol.Optional(CONF_ROOM_AREAS): AreaSelector(AreaSelectorConfig(multiple=True))})
+
+
+def _names_schema(dashboards: list[str]) -> vol.Schema:
+    return vol.Schema(
+        {vol.Required(TITLE_KEYS[mode]): TextSelector() for mode in DASHBOARD_MODES if mode in dashboards}
+    )
+
+
+def _names_defaults(hass: HomeAssistant, options: dict[str, Any]) -> dict[str, Any]:
+    return {key: options.get(key) or default_title(hass.config.language, mode) for mode, key in TITLE_KEYS.items()}
 
 
 def _layout_schema(modules: list[str], dashboards: list[str]) -> vol.Schema:
@@ -235,6 +253,7 @@ async def async_suggestions(hass: HomeAssistant) -> dict[str, Any]:
         CONF_DASHBOARDS: list(DASHBOARD_MODES),
         CONF_MODULES: list(MODULES),
         CONF_CONSUMER_THRESHOLD: DEFAULT_CONSUMER_THRESHOLD,
+        CONF_ROOM_AREAS: detect_room_areas(hass),
     }
     if weather := detect_weather(hass):
         values[CONF_WEATHER] = weather
@@ -304,6 +323,16 @@ class BentoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    async def async_step_rooms(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Which rooms appear."""
+        if user_input is not None:
+            self._options[CONF_ROOM_AREAS] = user_input.get(CONF_ROOM_AREAS, [])
+            return await self._async_next(STEP_ROOMS)
+        return self.async_show_form(
+            step_id=STEP_ROOMS,
+            data_schema=self.add_suggested_values_to_schema(_rooms_schema(), self._suggested),
+        )
+
     async def async_step_energy(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Power sensors for the energy flow and the big consumers."""
         if user_input is not None:
@@ -346,16 +375,29 @@ class BentoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
             for key in HOME_KEYS.values():
                 if key in schema.schema:
                     self._options[key] = user_input.get(key, [])
-            return self.async_create_entry(title="Bento Home", data={}, options=self._options)
+            return await self.async_step_names()
         return self.async_show_form(
             step_id=STEP_LAYOUT,
             data_schema=self.add_suggested_values_to_schema(schema, _layout_defaults(self._options)),
         )
 
+    async def async_step_names(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Last step: what the dashboards are called."""
+        schema = _names_schema(self._options.get(CONF_DASHBOARDS, []))
+        if user_input is not None:
+            self._options.update({k: v.strip() for k, v in user_input.items() if isinstance(v, str) and v.strip()})
+            return self.async_create_entry(title="Bento Home", data={}, options=self._options)
+        return self.async_show_form(
+            step_id=STEP_NAMES,
+            data_schema=self.add_suggested_values_to_schema(schema, _names_defaults(self.hass, self._options)),
+        )
+
     async def _async_next(self, current: str) -> ConfigFlowResult:
         modules = self._options.get(CONF_MODULES, [])
-        order = [STEP_GENERAL, STEP_ENERGY, STEP_APPLIANCES, STEP_EXTRAS]
+        order = [STEP_GENERAL, STEP_ROOMS, STEP_ENERGY, STEP_APPLIANCES, STEP_EXTRAS]
         for step in order[order.index(current) + 1 :]:
+            if step == STEP_ROOMS and MOD_ROOMS not in modules:
+                continue
             if step == STEP_ENERGY and MOD_ENERGY not in modules:
                 continue
             if step == STEP_APPLIANCES and MOD_APPLIANCES not in modules:
@@ -383,12 +425,15 @@ class BentoHomeOptionsFlow(OptionsFlow):
                 self._values[kind] = {**suggested[kind], **current[kind]}
         modules = current.get(CONF_MODULES, [])
         menu = [STEP_GENERAL]
+        if MOD_ROOMS in modules:
+            menu.append(STEP_ROOMS)
         if MOD_ENERGY in modules:
             menu.append(STEP_ENERGY)
         if MOD_APPLIANCES in modules:
             menu.append(STEP_APPLIANCES)
         menu.append(STEP_EXTRAS)
         menu.append(STEP_LAYOUT)
+        menu.append(STEP_NAMES)
         return self.async_show_menu(step_id="init", menu_options=menu)
 
     def _save(self, user_input: dict[str, Any], keys: list[str]) -> ConfigFlowResult:
@@ -440,6 +485,35 @@ class BentoHomeOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id=STEP_APPLIANCES,
             data_schema=self.add_suggested_values_to_schema(schema, self._values),
+        )
+
+    async def async_step_rooms(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Which rooms appear."""
+        if user_input is not None:
+            new = dict(self.config_entry.options)
+            new[CONF_ROOM_AREAS] = user_input.get(CONF_ROOM_AREAS, [])
+            new.pop(CONF_HIDDEN_AREAS, None)
+            return self.async_create_entry(data=new)
+        values = dict(self._values)
+        if CONF_ROOM_AREAS not in self.config_entry.options and self.config_entry.options.get(CONF_HIDDEN_AREAS):
+            hidden = set(self.config_entry.options[CONF_HIDDEN_AREAS])
+            values[CONF_ROOM_AREAS] = [a for a in values.get(CONF_ROOM_AREAS, []) if a not in hidden]
+        return self.async_show_form(
+            step_id=STEP_ROOMS,
+            data_schema=self.add_suggested_values_to_schema(_rooms_schema(), values),
+        )
+
+    async def async_step_names(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """What the dashboards are called."""
+        options = self.config_entry.options
+        schema = _names_schema(options.get(CONF_DASHBOARDS, []))
+        if user_input is not None:
+            new = dict(options)
+            new.update({k: v.strip() for k, v in user_input.items() if isinstance(v, str) and v.strip()})
+            return self.async_create_entry(data=new)
+        return self.async_show_form(
+            step_id=STEP_NAMES,
+            data_schema=self.add_suggested_values_to_schema(schema, _names_defaults(self.hass, dict(options))),
         )
 
     async def async_step_layout(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
