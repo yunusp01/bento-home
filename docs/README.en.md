@@ -64,6 +64,10 @@ Bento Home prefills everything it finds. Every field may stay empty.
 
 Change anything later under **Bento Home Dashboard → Configure**, which opens a menu with one entry per step.
 
+## Room tiles
+
+A room tile shows temperature, humidity, every heat source (each thermostat and air conditioner separately), running appliances, CO₂ ("air out" above 1000 ppm) and lights that are on. **When a window or door in the room is open**, the whole tile turns red with an "open" badge. All contacts in the area with the device class window, door, opening or garage door count. If one doesn't, set *Show as* to window or door in the entity settings.
+
 ## Notifications when an appliance finishes
 
 ```yaml

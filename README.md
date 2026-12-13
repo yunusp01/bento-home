@@ -207,6 +207,8 @@ Wählst du später ein Dashboard ab oder löschst die Integration, entfernt Bent
 
 Ein Raum mit **mehreren Heizquellen** (z. B. Fußbodenheizung und Klimaanlage) zeigt **jede** davon. Tipp auf ein Symbol öffnet das Thermostat, Tipp auf die Kachel die Raumseite.
 
+**Offenes Fenster oder offene Tür:** Meldet ein Kontakt im Raum „offen“, bekommt die ganze Kachel einen roten Rand und einen rötlichen Hintergrund, das Raumsymbol wird rot, und unten steht „offen“ (bei mehreren z. B. „2 offen“). Sobald alles zu ist, wird die Kachel wieder normal. Gezählt werden alle Kontakte im Bereich mit der Geräteklasse **Fenster, Tür, Öffnung oder Garagentor** – ein offenes Garagentor färbt also auch die Kachel „Garage“. Zählt ein Kontakt nicht mit, stelle in den Einstellungen der Entität unter *Anzeigen als* „Fenster“ oder „Tür“ ein.
+
 ### Sicherheit
 
 Die Kachel zählt offene Fenster und Türen, offene Schlösser, offene Garagentore und ausgelöste Melder. Bei einem ausgelösten Rauch-, CO-, Gas- oder Wassermelder erscheint oben ein **roter, blinkender Hinweis**.
