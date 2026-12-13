@@ -83,7 +83,7 @@ async def test_status_sensor_and_ws(hass: HomeAssistant, freezer: FrozenDateTime
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    sensor = "sensor.bento_home_washing_machine"
+    sensor = "sensor.bento_home_dashboard_washing_machine"
     assert hass.states.get(sensor).state == "off"
 
     async def tick(seconds: float) -> None:
@@ -205,7 +205,7 @@ async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
     conf = await dashboards["bento-tablet"].async_load(False)
     assert conf == {"strategy": {"type": "custom:bento-home", "mode": "tablet"}}
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.4.0"]
+    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.4.1"]
 
     assert dashboards["bento-phone"].config["title"] == "Bento Home Phone"
 
@@ -251,7 +251,7 @@ async def test_frontend_file_is_served(hass: HomeAssistant, hass_client) -> None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_client()
-    resp = await client.get("/bento_home_static/bento-home.js?v=0.4.0")
+    resp = await client.get("/bento_home_static/bento-home.js?v=0.4.1")
     assert resp.status == 200
     body = await resp.text()
     assert "ll-strategy-dashboard-" in body

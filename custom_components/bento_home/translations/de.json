@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Dashboards und Module",
-        "description": "Bento Home baut aus deinen Geräten ein Handy- und ein Tablet-Dashboard. Das meiste wird automatisch erkannt, die nächsten Schritte zeigen, was gefunden wurde.",
+        "description": "Bento Home Dashboard baut aus deinen Geräten ein Handy- und ein Tablet-Dashboard. Das meiste wird automatisch erkannt, die nächsten Schritte zeigen, was gefunden wurde.",
         "data": {
           "dashboards": "Dashboards",
           "modules": "Module",
@@ -45,7 +45,7 @@
       },
       "appliances": {
         "title": "Geräte",
-        "description": "Bento Home zeigt, ob ein Programm läuft, und legt einen Status-Sensor an (aus / läuft / fertig), den du in Automationen nutzen kannst, z. B. für eine Benachrichtigung.",
+        "description": "Bento Home Dashboard zeigt, ob ein Programm läuft, und legt einen Status-Sensor an (aus / läuft / fertig), den du in Automationen nutzen kannst, z. B. für eine Benachrichtigung.",
         "sections": {
           "washer": {
             "name": "Waschmaschine",
@@ -134,7 +134,7 @@
       },
       "rooms": {
         "title": "Räume",
-        "description": "Diese Räume hat Bento Home gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
+        "description": "Diese Räume hat Bento Home Dashboard gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
         "data": {
           "room_areas": "Räume anzeigen"
         },
@@ -159,14 +159,14 @@
       "no_dashboard": "Wähle mindestens ein Dashboard."
     },
     "abort": {
-      "single_instance_allowed": "Bento Home ist schon eingerichtet. Änderungen unter „Konfigurieren“."
+      "single_instance_allowed": "Bento Home Dashboard ist schon eingerichtet. Änderungen unter „Konfigurieren“."
     }
   },
   "options": {
     "step": {
       "general": {
         "title": "Dashboards und Module",
-        "description": "Bento Home baut aus deinen Geräten ein Handy- und ein Tablet-Dashboard. Das meiste wird automatisch erkannt, die nächsten Schritte zeigen, was gefunden wurde.",
+        "description": "Bento Home Dashboard baut aus deinen Geräten ein Handy- und ein Tablet-Dashboard. Das meiste wird automatisch erkannt, die nächsten Schritte zeigen, was gefunden wurde.",
         "data": {
           "dashboards": "Dashboards",
           "modules": "Module",
@@ -208,7 +208,7 @@
       },
       "appliances": {
         "title": "Geräte",
-        "description": "Bento Home zeigt, ob ein Programm läuft, und legt einen Status-Sensor an (aus / läuft / fertig), den du in Automationen nutzen kannst, z. B. für eine Benachrichtigung.",
+        "description": "Bento Home Dashboard zeigt, ob ein Programm läuft, und legt einen Status-Sensor an (aus / läuft / fertig), den du in Automationen nutzen kannst, z. B. für eine Benachrichtigung.",
         "sections": {
           "washer": {
             "name": "Waschmaschine",
@@ -284,7 +284,7 @@
         }
       },
       "init": {
-        "title": "Bento Home",
+        "title": "Bento Home Dashboard",
         "description": "Was möchtest du ändern?",
         "menu_options": {
           "general": "Dashboards und Module",
@@ -310,7 +310,7 @@
       },
       "rooms": {
         "title": "Räume",
-        "description": "Diese Räume hat Bento Home gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
+        "description": "Diese Räume hat Bento Home Dashboard gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
         "data": {
           "room_areas": "Räume anzeigen"
         },

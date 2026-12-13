@@ -1,4 +1,4 @@
-# Bento Home
+# Bento Home Dashboard
 
 **Ready-made phone and wall-tablet dashboards for Home Assistant that build themselves from your devices.**
 Rooms, heating, energy, security, cameras, waste collection, appointments and more, in a dark bento design. No YAML and no extra cards needed.
@@ -27,8 +27,8 @@ Everything runs locally. No data leaves your Home Assistant.
 ## Installation
 
 1. **Settings → Marketplace → ⋮ → Add from link**: enter `https://github.com/yunusp01/bento-home` and choose type **Integration**.
-2. Download **Bento Home** and **restart** Home Assistant.
-3. Go to **Settings → Devices & services → Add integration → Bento Home**.
+2. Download **Bento Home Dashboard** and **restart** Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → Bento Home Dashboard**.
 
 ## Setup, step by step
 
@@ -62,14 +62,14 @@ Bento Home prefills everything it finds. Every field may stay empty.
 6. **Start page.** Choose separately for phone and tablet what the start page shows. On the tablet, the remaining tiles share the screen.
 7. **Names.** What the dashboards are called in the sidebar.
 
-Change anything later under **Bento Home → Configure**, which opens a menu with one entry per step.
+Change anything later under **Bento Home Dashboard → Configure**, which opens a menu with one entry per step.
 
 ## Notifications when an appliance finishes
 
 ```yaml
 triggers:
   - trigger: state
-    entity_id: sensor.bento_home_washing_machine  # pick your status sensor
+    entity_id: sensor.bento_home_dashboard_washing_machine  # pick your status sensor
     to: finished
 actions:
   - action: notify.notify

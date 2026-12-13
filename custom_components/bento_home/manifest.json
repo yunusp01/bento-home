@@ -1,6 +1,6 @@
 {
   "domain": "bento_home",
-  "name": "Bento Home",
+  "name": "Bento Home Dashboard",
   "after_dependencies": ["energy", "recorder"],
   "codeowners": ["@yunusp01"],
   "config_flow": true,
@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/yunusp01/bento-home/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.4.0"
+  "version": "0.4.1"
 }

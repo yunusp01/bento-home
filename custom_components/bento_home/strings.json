@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Dashboards and modules",
-        "description": "Bento Home builds a phone and a tablet dashboard from your devices. Most things are found automatically; the next steps show what was found.",
+        "description": "Bento Home Dashboard builds a phone and a tablet dashboard from your devices. Most things are found automatically; the next steps show what was found.",
         "data": {
           "dashboards": "Dashboards",
           "modules": "Modules",
@@ -45,7 +45,7 @@
       },
       "appliances": {
         "title": "Appliances",
-        "description": "Bento Home shows whether a programme is running and creates a status sensor (off / running / finished) you can use in automations, e.g. for a notification.",
+        "description": "Bento Home Dashboard shows whether a programme is running and creates a status sensor (off / running / finished) you can use in automations, e.g. for a notification.",
         "sections": {
           "washer": {
             "name": "Washing machine",
@@ -159,14 +159,14 @@
       "no_dashboard": "Choose at least one dashboard."
     },
     "abort": {
-      "single_instance_allowed": "Bento Home is already set up. Change it under Configure."
+      "single_instance_allowed": "Bento Home Dashboard is already set up. Change it under Configure."
     }
   },
   "options": {
     "step": {
       "general": {
         "title": "Dashboards and modules",
-        "description": "Bento Home builds a phone and a tablet dashboard from your devices. Most things are found automatically; the next steps show what was found.",
+        "description": "Bento Home Dashboard builds a phone and a tablet dashboard from your devices. Most things are found automatically; the next steps show what was found.",
         "data": {
           "dashboards": "Dashboards",
           "modules": "Modules",
@@ -208,7 +208,7 @@
       },
       "appliances": {
         "title": "Appliances",
-        "description": "Bento Home shows whether a programme is running and creates a status sensor (off / running / finished) you can use in automations, e.g. for a notification.",
+        "description": "Bento Home Dashboard shows whether a programme is running and creates a status sensor (off / running / finished) you can use in automations, e.g. for a notification.",
         "sections": {
           "washer": {
             "name": "Washing machine",
@@ -284,7 +284,7 @@
         }
       },
       "init": {
-        "title": "Bento Home",
+        "title": "Bento Home Dashboard",
         "description": "What do you want to change?",
         "menu_options": {
           "general": "Dashboards and modules",

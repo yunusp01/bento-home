@@ -386,7 +386,7 @@ class BentoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
         schema = _names_schema(self._options.get(CONF_DASHBOARDS, []))
         if user_input is not None:
             self._options.update({k: v.strip() for k, v in user_input.items() if isinstance(v, str) and v.strip()})
-            return self.async_create_entry(title="Bento Home", data={}, options=self._options)
+            return self.async_create_entry(title="Bento Home Dashboard", data={}, options=self._options)
         return self.async_show_form(
             step_id=STEP_NAMES,
             data_schema=self.add_suggested_values_to_schema(schema, _names_defaults(self.hass, self._options)),

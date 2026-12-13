@@ -1,4 +1,4 @@
-# Bento Home
+# Bento Home Dashboard
 
 **Fertige Dashboards für Handy und Wandtablet, die sich selbst aus deinen Geräten aufbauen.**
 Räume, Heizung, Energie, Sicherheit, Kameras, Müll, Termine und mehr – im dunklen Bento-Design, ohne YAML und ohne zusätzliche Karten.
@@ -30,7 +30,7 @@ Räume, Heizung, Energie, Sicherheit, Kameras, Müll, Termine und mehr – im du
 
 ## Was Bento Home macht
 
-Bento Home ist eine Integration. Sie legt **zwei Dashboards** an – eins fürs Handy, eins fürs Wandtablet – und baut sie bei jedem Öffnen neu aus deinem System auf:
+Bento Home Dashboard ist eine Integration. Sie legt **zwei Dashboards** an – eins fürs Handy, eins fürs Wandtablet – und baut sie bei jedem Öffnen neu aus deinem System auf:
 
 - **Räume** kommen aus deinen Home-Assistant-Bereichen. Kommt ein neues Thermostat oder ein Fensterkontakt dazu, erscheint es von selbst.
 - **Was nicht automatisch erkannt wird**, wählst du einmal im Einrichtungsassistenten aus. Unter jedem Feld steht, welcher Sensor passt.
@@ -51,9 +51,9 @@ Alles läuft lokal in deinem Home Assistant. Es werden keine Daten verschickt.
 
 1. **Einstellungen → Marketplace** öffnen.
 2. Oben rechts **⋮ → Aus Link hinzufügen**, Adresse `https://github.com/yunusp01/bento-home`, Typ **Integration**.
-3. **Bento Home** öffnen und **Herunterladen**.
+3. **Bento Home Dashboard** öffnen und **Herunterladen**.
 4. Home Assistant **neu starten** (*Einstellungen → System → Neustart*).
-5. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bento Home**.
+5. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bento Home Dashboard**.
 
 Der Assistent startet. Er dauert etwa zwei Minuten.
 
@@ -183,7 +183,7 @@ Wie die Dashboards in der Seitenleiste heißen. Standard: **Bento Home Handy** u
 |---|---|---|
 | Handy-Dashboard | Seitenleiste, Adresse `/bento-phone` | |
 | Tablet-Dashboard | Seitenleiste, Adresse `/bento-tablet` | |
-| Status-Sensoren für Geräte | *Bento Home → Entitäten* | Nur für eingetragene Geräte |
+| Status-Sensoren für Geräte | *Bento Home Dashboard → Entitäten* | Nur für eingetragene Geräte |
 | Dashboard-Ressource | *Einstellungen → Dashboards → Ressourcen* | Wird von Bento verwaltet, nicht von Hand ändern |
 
 Deine bestehenden Dashboards, Automationen und Entitäten werden **nicht verändert**.
@@ -231,7 +231,7 @@ Lege eine Automation an (*Einstellungen → Automationen → Neu*, dann *In YAML
 alias: Waschmaschine fertig
 triggers:
   - trigger: state
-    entity_id: sensor.bento_home_waschmaschine  # deinen Status-Sensor auswählen
+    entity_id: sensor.bento_home_dashboard_waschmaschine  # deinen Status-Sensor auswählen
     to: finished
 actions:
   - action: notify.notify
@@ -244,7 +244,7 @@ Alternativ gibt es das Ereignis `bento_home_appliance_finished` mit `entity_id`,
 
 ## Später etwas ändern
 
-*Einstellungen → Geräte & Dienste → Bento Home → Konfigurieren*. Ein Menü führt zu jedem Schritt einzeln: Dashboards und Module, Räume, Energie, Geräte, Weiteres, Startseite, Namen. Änderungen gelten sofort; offene Dashboards laden sich neu.
+*Einstellungen → Geräte & Dienste → Bento Home Dashboard → Konfigurieren*. Ein Menü führt zu jedem Schritt einzeln: Dashboards und Module, Räume, Energie, Geräte, Weiteres, Startseite, Namen. Änderungen gelten sofort; offene Dashboards laden sich neu.
 
 ## Häufige Fragen
 
@@ -271,9 +271,9 @@ Ja. Bento legt nur eigene, neue Dashboards an und braucht keine weiteren Karten 
 
 ## Entfernen
 
-1. *Einstellungen → Geräte & Dienste → Bento Home → ⋮ → Löschen*. Die Dashboard-Ressource wird dabei entfernt.
+1. *Einstellungen → Geräte & Dienste → Bento Home Dashboard → ⋮ → Löschen*. Die Dashboard-Ressource wird dabei entfernt.
 2. Die beiden Bento-Home-Dashboards unter *Einstellungen → Dashboards* löschen.
-3. Im Marketplace *Bento Home → Entfernen*.
+3. Im Marketplace *Bento Home Dashboard → Entfernen*.
 
 ---
 

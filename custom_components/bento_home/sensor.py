@@ -83,7 +83,7 @@ class ApplianceStatusSensor(RestoreEntity, SensorEntity):
         self._attr_native_value = STATUS_OFF
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
-            name="Bento Home",
+            name="Bento Home Dashboard",
             entry_type=DeviceEntryType.SERVICE,
         )
         self._started_at: datetime | None = None
