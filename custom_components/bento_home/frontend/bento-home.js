@@ -6,7 +6,7 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.3.3";
+const VERSION = "0.3.4";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */
@@ -65,7 +65,7 @@ const L = {
     sure_covers_up: "Alle Rollläden öffnen?", sure_covers_down: "Alle Rollläden schließen?",
     sure_garage: "Tor bewegen?", sure_door: "Tür öffnen?", n_on: "an", n_open: "offen", n_locked: "zu",
     period: "Zeitraum", heating_values: "Heizungswerte", appliance: { washer: "Waschmaschine", dryer: "Trockner", dishwasher: "Spülmaschine" },
-    dash_phone: "Bento Handy", dash_tablet: "Bento Tablet", nothing: "Nichts zu zeigen",
+    dash_phone: "Bento Handy", dash_tablet: "Bento Tablet", nothing: "Nichts zu zeigen", idle: "Gerade läuft nichts Großes",
     security: "Sicherheit", all_safe: "Alles sicher", n_issues: "offen", cameras: "Kameras", media: "Medien",
     maintenance: "Wartung", robots: "Roboter", agenda: "Termine", alarm: "Alarmanlage", detectors: "Melder",
     ventilate: "Lüften", humid: "Feucht", low_battery: "Batterien", batteries: "Batteriestände", updates: "Updates",
@@ -94,7 +94,7 @@ const L = {
     sure_covers_up: "Open all shutters?", sure_covers_down: "Close all shutters?",
     sure_garage: "Move the door?", sure_door: "Open the door?", n_on: "on", n_open: "open", n_locked: "locked",
     period: "Period", heating_values: "Heating values", appliance: { washer: "Washing machine", dryer: "Dryer", dishwasher: "Dish washer" },
-    dash_phone: "Bento Phone", dash_tablet: "Bento Tablet", nothing: "Nothing to show",
+    dash_phone: "Bento Phone", dash_tablet: "Bento Tablet", nothing: "Nothing to show", idle: "Nothing big is running",
     security: "Security", all_safe: "All secure", n_issues: "open", cameras: "Cameras", media: "Media",
     maintenance: "Maintenance", robots: "Robots", agenda: "Appointments", alarm: "Alarm", detectors: "Detectors",
     ventilate: "Air out", humid: "Humid", low_battery: "Batteries", batteries: "Battery levels", updates: "Updates",
@@ -598,16 +598,33 @@ class BentoRoom extends BentoCard {
     else if (hum !== null && hum >= 70 && !bad && r.climates.length) pill("mdi:water-alert", T.sky, pills.length >= 2 ? "" : t.humid, false, "info", r.hum);
     if (bad) pill("mdi:window-open-variant", T.co, pills.length >= 2 ? "" : open.length > 1 ? `${open.length} ${t.open}` : t.open, false, "info", open[0]);
     if (lightsOn.length) pill("mdi:lightbulb-on", T.am, "", false, "lights", r.id);
+    // In a short tile (many rooms on a tablet) the name moves up next to the icon, so nothing is cut off.
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}
-      .card{padding:14px;height:${this._c.height || "136px"};display:flex;flex-direction:column;justify-content:space-between;
+      :host{container-type:size;height:${this._c.height || "136px"}}
+      .card{padding:14px;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:6px;
         ${bad ? `background:linear-gradient(160deg, rgba(255,122,107,.20), ${T.c} 75%);border-color:rgba(255,122,107,.55)` : ""}}
+      .top{display:flex;align-items:flex-start;gap:10px}
+      .tv{margin-left:auto;text-align:right;flex:none}
+      .temp{font-size:28px;font-weight:300;letter-spacing:-1px;line-height:1}
+      .hum{font-size:11px;margin-top:3px}
       .pills{display:flex;gap:5px;flex-wrap:nowrap;min-height:22px;overflow:hidden}
       .pill{cursor:pointer;display:flex;align-items:center;gap:3px;padding:4px 8px 4px 6px;border-radius:12px;font-size:11px;font-weight:600;white-space:nowrap}
-      .name{font-size:16px;font-weight:600;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .name,.nt{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .name{margin-bottom:6px}
+      .nt{display:none;min-width:0;align-self:center}
+      @container (max-height: 124px) {
+        .card{padding:10px 12px;justify-content:center}
+        .nt{display:block;flex:1;font-size:15px}
+        .name{display:none}
+        .chip{width:30px !important;height:30px !important;border-radius:11px !important}
+        .temp{font-size:22px}
+        .hum{display:none}
+      }
+      @container (max-height: 84px) { .pills{display:none} }
     </style><div class="card press" data-a="nav" data-v="${esc(this._c.path)}">
-      <div style="display:flex;align-items:flex-start;justify-content:space-between">${chip(r.icon, bad ? T.co : T.sky, 20)}
-        <div style="text-align:right"><div style="font-size:28px;font-weight:300;letter-spacing:-1px;line-height:1;color:${tc}">${temp === null ? "–" : fmtN(h, temp) + "°"}</div>
-        ${hum === null ? "" : `<div class="muted" style="font-size:11px;margin-top:3px">${Math.round(hum)} %</div>`}</div></div>
+      <div class="top">${chip(r.icon, bad ? T.co : T.sky, 20)}<div class="nt">${esc(r.name)}</div>
+        <div class="tv"><div class="temp" style="color:${tc}">${temp === null ? "–" : fmtN(h, temp) + "°"}</div>
+        ${hum === null ? "" : `<div class="muted hum">${Math.round(hum)} %</div>`}</div></div>
       <div><div class="name">${esc(r.name)}</div><div class="pills">${pills.join("")}</div></div></div>`;
   }
   async _act(a, v) {
@@ -875,8 +892,13 @@ class BentoFlow extends BentoCard {
     const chips = run.map(([id, w]) => `<div class="run press" data-a="info" data-v="${esc(id)}"><span style="animation:bpulse 2s ease-in-out infinite;display:flex">${chip(consumerIcon(h, id), T.am, 18)}</span>
       <div style="line-height:1.15;min-width:0"><div class="muted" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(entityName(h, id))}</div><div style="font-size:15px;font-weight:600;color:${T.am}">${esc(fmtW(h, w))}</div></div></div>`).join("");
     const running = run.length ? `<div class="cons"><div class="lbl" style="margin-bottom:10px">${esc(t.running_now)}</div><div class="runs">${chips}</div></div>` : "";
-    if (!hasFlow && !run.length) {
-      this.shadowRoot.innerHTML = `<style>${BASE_CSS}</style><div class="card" style="padding:18px" ><div class="muted">${esc(t.nothing)}</div></div>`;
+    if (!hasFlow) {
+      // Only big consumers: a compact list that fits a short strip.
+      this.shadowRoot.innerHTML = `<style>${BASE_CSS}.card{padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:8px;${this._c.fill ? "height:100%" : ""}}
+        .runs{display:flex;flex-wrap:wrap;gap:8px;overflow:hidden}
+        .run{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:16px;background:${T.c2};max-width:100%}</style>
+        <div class="card press" data-a="nav" data-v="${esc(this._c.energyPath || "")}"><div class="lbl">${esc(t.running_now)}</div>
+        ${run.length ? `<div class="runs">${chips}</div>` : `<div class="muted" style="font-size:13px">${esc(t.idle)}</div>`}</div>`;
       return;
     }
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}
@@ -1374,15 +1396,21 @@ class BentoTabletHome extends HTMLElement {
     // Rows and columns follow what the user chose to show, so the screen always looks full.
     const showRooms = Array.isArray(c.rooms);
     const rooms = c.rooms || [];
-    const cols = rooms.length <= 4 ? Math.max(rooms.length, 2) : rooms.length <= 8 ? 4 : 5;
-    const rows = Math.max(1, Math.ceil(rooms.length / cols));
+    // As few rows as possible so every tile stays tall enough for its name and heat sources.
+    const rows = rooms.length <= 5 ? 1 : rooms.length <= 14 ? 2 : 3;
+    const cols = Math.max(2, Math.ceil(rooms.length / rows));
     const dock = (c.dock || []).slice(0, 12);
     const hasBottom = !!c.flow || dock.length > 0;
-    const dockCols = c.flow ? (dock.length > 8 ? 3 : 2) : dock.length <= 4 ? Math.max(dock.length, 1) : dock.length <= 8 ? 4 : 6;
+    // Without grid, solar or battery the energy part is only a short list of running devices.
+    const light = !!c.flow?.light;
+    const wideDock = !c.flow || light;
+    const dockCols = !wideDock ? (dock.length > 8 ? 3 : 2) : dock.length <= 4 ? Math.max(dock.length, 1) : dock.length <= 8 ? 4 : 6;
+    const dockRows = Math.max(1, Math.ceil(dock.length / dockCols));
+    const bottomSize = light || !c.flow ? `minmax(${dockRows > 1 ? 150 : 96}px,${dockRows > 1 ? 23 : 15}%)` : "minmax(250px,36%)";
     const rowSizes = showRooms
-      ? (hasBottom ? "minmax(150px,20%) 1fr minmax(250px,36%)" : "minmax(150px,24%) 1fr")
+      ? (hasBottom ? `minmax(150px,20%) 1fr ${bottomSize}` : "minmax(150px,24%) 1fr")
       : (hasBottom ? "minmax(170px,32%) 1fr" : "1fr");
-    const bottomCols = c.flow && dock.length ? `1.6fr ${dockCols === 3 ? "1.4fr" : "1fr"}` : "1fr";
+    const bottomCols = c.flow && dock.length ? (light ? "minmax(230px,0.9fr) 2.6fr" : `1.6fr ${dockCols === 3 ? "1.4fr" : "1fr"}`) : "1fr";
     const sideItems = [c.media, ...(c.side || [])].filter(Boolean).slice(0, 3);
     const topCols = ["1.5fr", c.waste ? "1fr" : "", c.agenda ? "1fr" : "", sideItems.length ? "1fr" : ""].filter(Boolean).join(" ");
     this.shadowRoot.innerHTML = `<style>
@@ -1422,7 +1450,7 @@ class BentoTabletHome extends HTMLElement {
         const box = document.createElement("div");
         box.className = "dock";
         // A single row of shortcuts gets tall tiles, so they are shown upright and larger.
-        const tall = !c.flow && dock.length <= dockCols;
+        const tall = !c.flow && dock.length <= dockCols && !light;
         dock.forEach((d) => box.append(this._mk({ ...d, height: "100%", vertical: tall, big: tall })));
         bottom.append(box);
       }
@@ -1613,7 +1641,8 @@ class BentoStrategy extends HTMLElement {
     const views = [];
     const roomPaths = m.rooms.map((r) => ({ room: r, path: `${path}/room-${r.id}` }));
     const energyOn = m.modules.has("energy") && (o.grid_power || (o.solar_power || []).length || o.battery_power || m.consumers.length);
-    const flow = energyOn ? { type: "custom:bento-flow", o, consumers: m.consumers, energyPath: `${path}/energy` } : null;
+    const flowNodes = !!(o.grid_power || (o.solar_power || []).length || o.battery_power || o.ev_power);
+    const flow = energyOn ? { type: "custom:bento-flow", o, consumers: m.consumers, energyPath: `${path}/energy`, light: !flowNodes } : null;
     const garages = m.modules.has("covers") ? m.garages.map((id) => ({ type: "custom:bento-garage", entity: id, contact: m.garageContacts[id] })) : [];
     const apps = m.modules.has("appliances") ? m.appliances.map((a) => ({ type: "custom:bento-appliance", ...a })) : [];
     // Start page items the user picked for this dashboard; nothing saved yet means everything.
