@@ -188,7 +188,7 @@ Wie die Dashboards in der Seitenleiste heißen. Standard: **Bento Home Handy** u
 
 Deine bestehenden Dashboards, Automationen und Entitäten werden **nicht verändert**.
 
-Wählst du später ein Dashboard ab, entfernt Bento es wieder – aber nur, solange du es nicht selbst übernommen hast (siehe [Häufige Fragen](#häufige-fragen)).
+Wählst du später ein Dashboard ab oder löschst die Integration, entfernt Bento seine Dashboards wieder – aber nur, solange du sie nicht selbst übernommen hast (siehe [Häufige Fragen](#häufige-fragen)).
 
 ## Bedienung: was die Kacheln zeigen
 
@@ -271,9 +271,11 @@ Ja. Bento legt nur eigene, neue Dashboards an und braucht keine weiteren Karten 
 
 ## Entfernen
 
-1. *Einstellungen → Geräte & Dienste → Bento Home Dashboard → ⋮ → Löschen*. Die Dashboard-Ressource wird dabei entfernt.
-2. Die beiden Bento-Home-Dashboards unter *Einstellungen → Dashboards* löschen.
-3. Im Marketplace *Bento Home Dashboard → Entfernen*.
+1. *Einstellungen → Geräte & Dienste → Bento Home Dashboard → ⋮ → Löschen*.
+   Dabei wird alles entfernt, was Bento angelegt hat: die beiden Dashboards, die Status-Sensoren, die Dashboard-Ressource und die gespeicherten Einstellungen. Nur ein Dashboard, das du über *Übernehmen* selbst bearbeitet hast, bleibt stehen.
+2. Im Marketplace *Bento Home Dashboard → Entfernen*. Das geht erst nach Schritt 1.
+
+Deine eigenen Dashboards, Automationen, Helfer und Geräte werden nie angefasst.
 
 ---
 

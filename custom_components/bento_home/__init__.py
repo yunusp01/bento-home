@@ -19,7 +19,12 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .dashboards import async_register_resource, async_remove_resource, async_sync_dashboards
+from .dashboards import (
+    async_register_resource,
+    async_remove_dashboards,
+    async_remove_resource,
+    async_sync_dashboards,
+)
 from .const import (
     APPLIANCES,
     CONF_DASHBOARDS,
@@ -103,8 +108,10 @@ async def async_unload_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> bo
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> None:
-    """Deleting the integration also removes its dashboard resource."""
+    """Deleting the integration leaves nothing behind except dashboards the user took over."""
+    await async_remove_dashboards(hass)
     await async_remove_resource(hass, URL_BASE)
+    await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_remove()
 
 
 @callback

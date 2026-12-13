@@ -153,3 +153,23 @@ async def _items(resources: Any) -> list[dict[str, Any]]:
     if not getattr(resources, "loaded", True):
         await resources.async_get_info()  # loads the stored list
     return list(resources.async_items())
+
+
+async def async_remove_dashboards(hass: HomeAssistant) -> None:
+    """Delete Bento's dashboards when the integration is deleted, unless the user took one over."""
+    collection = _collection(hass)
+    if collection is None:
+        return
+    try:
+        for item in list(collection.async_items()):
+            if item.get("url_path") not in DASHBOARD_URLS.values():
+                continue
+            dash = _dashboard(hass, item["url_path"])
+            try:
+                conf = await dash.async_load(False) if dash is not None else {}
+            except Exception:  # noqa: BLE001 - nothing stored means nothing of the user's to keep
+                conf = {}
+            if (conf or {}).get("strategy", {}).get("type") == STRATEGY:
+                await collection.async_delete_item(item["id"])
+    except Exception:  # noqa: BLE001 - never block the removal over a dashboard
+        _LOGGER.warning("Could not remove the Bento dashboards", exc_info=True)

@@ -89,8 +89,7 @@ There is also an event, `bento_home_appliance_finished`.
 
 ## Removing
 
-1. Delete the integration. Its dashboard resource is removed with it.
-2. Delete the two dashboards under *Settings → Dashboards*.
-3. Remove Bento Home in the Marketplace.
+1. Delete the integration. Everything Bento created goes with it: both dashboards, the status sensors, the dashboard resource and the stored settings. Only a dashboard you took over and edited stays.
+2. Remove Bento Home Dashboard in the Marketplace. This only works after step 1.
 
 License: MIT

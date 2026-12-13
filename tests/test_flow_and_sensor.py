@@ -205,7 +205,7 @@ async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
     conf = await dashboards["bento-tablet"].async_load(False)
     assert conf == {"strategy": {"type": "custom:bento-home", "mode": "tablet"}}
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.4.1"]
+    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.4.2"]
 
     assert dashboards["bento-phone"].config["title"] == "Bento Home Phone"
 
@@ -213,6 +213,17 @@ async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert "bento-tablet" not in hass.data[LOVELACE_DATA].dashboards
     assert hass.data[LOVELACE_DATA].dashboards["bento-phone"].config["title"] == "Zuhause"
+
+    # Taking over the phone dashboard keeps it; deleting the integration removes the rest.
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "dashboards": ["phone", "tablet"]})
+    await hass.async_block_till_done()
+    await hass.data[LOVELACE_DATA].dashboards["bento-phone"].async_save({"views": [{"title": "Mine"}]})
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    left = hass.data[LOVELACE_DATA].dashboards
+    assert "bento-phone" in left and "bento-tablet" not in left
+    urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
+    assert not [u for u in urls if u.startswith("/bento_home_static/")]
     assert "bento-phone" in hass.data[LOVELACE_DATA].dashboards
 
 
@@ -251,7 +262,7 @@ async def test_frontend_file_is_served(hass: HomeAssistant, hass_client) -> None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_client()
-    resp = await client.get("/bento_home_static/bento-home.js?v=0.4.1")
+    resp = await client.get("/bento_home_static/bento-home.js?v=0.4.2")
     assert resp.status == 200
     body = await resp.text()
     assert "ll-strategy-dashboard-" in body
