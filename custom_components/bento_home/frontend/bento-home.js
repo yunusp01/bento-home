@@ -792,13 +792,22 @@ class BentoGarage extends BentoCard {
 /* Washer, dryer, dish washer: off / running with power and time / finished. */
 class BentoAppliance extends BentoCard {
   _watch() { return [this._c.status, this._c.power].filter(Boolean); }
-  _extra() { return Math.floor(Date.now() / 60000); }
+  _extra() { return Math.floor(Date.now() / 60000) + "|" + (this._kwh ?? ""); }
   connectedCallback() { this._tm = setInterval(() => this._update(), 30000); }
   disconnectedCallback() { clearInterval(this._tm); }
   getGridOptions() { return { columns: 6, rows: "auto" }; }
+  /** Today's consumption from the optional energy sensor, refreshed every 10 minutes. */
+  _loadKwh() {
+    if (!this._c.energy || (this._kwhAt && Date.now() - this._kwhAt < 600000)) return;
+    this._kwhAt = Date.now();
+    this._hass.callWS({ type: "recorder/statistic_during_period", statistic_id: this._c.energy, calendar: { period: "day" }, types: ["change"], units: { energy: "kWh" } })
+      .then((r) => { this._kwh = typeof r?.change === "number" ? r.change : null; this._sig = null; this._update(); })
+      .catch(() => {});
+  }
   _draw() {
     const h = this._hass;
     const t = tr(h);
+    this._loadKwh();
     const s = st(h, this._c.status);
     const p = watts(h, this._c.power);
     const status = s?.state || (p !== null && p > 5 ? "running" : "off");
@@ -813,6 +822,7 @@ class BentoAppliance extends BentoCard {
       const ago = s?.attributes.finished_at ? Date.now() - Date.parse(s.attributes.finished_at) : null;
       sub = t.finished + (ago !== null ? ` · ${lang(h) === "de" ? "vor " + fmtMin(h, ago) : fmtMin(h, ago) + " ago"}` : "");
     }
+    if (status === "off" && this._kwh > 0.005) sub = `${t.off} · ${t.today.toLowerCase()} ${fmtKwh(h, this._kwh)}`;
     const active = status !== "off";
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}.card{border-radius:22px;height:${this._c.height || "70px"};padding:0 14px;display:flex;align-items:center;gap:12px;
       ${active ? `background:linear-gradient(135deg, ${col}2e, ${T.c} 70%);border-color:${col}55` : `background:${T.c}`}}</style>

@@ -28,5 +28,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - run: pip install -r requirements_test.txt
+      - name: Install Home Assistant test tools
+        run: pip install -r requirements_test.txt
+      - name: Install the frontend package that matches this Home Assistant version
+        run: |
+          pip install $(python -c "import json, os, homeassistant.components.frontend as f; print(' '.join(json.load(open(os.path.join(os.path.dirname(f.__file__), 'manifest.json')))['requirements']))")
       - run: python -m pytest -q
