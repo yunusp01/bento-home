@@ -123,7 +123,8 @@ async def test_status_sensor_and_ws(hass: HomeAssistant, freezer: FrozenDateTime
     await client.send_json_auto_id({"type": "bento_home/dashboards/mark", "mode": "phone", "created": True})
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "bento_home/dashboards/status"})
-    assert (await client.receive_json())["result"]["created"] == ["phone"]
+    # The server already created both dashboards during setup.
+    assert (await client.receive_json())["result"]["created"] == ["phone", "tablet"]
 
     await tick(3 * 3600 + 5)
     assert hass.states.get(sensor).state == "off"
@@ -178,3 +179,51 @@ async def test_extras_cameras_and_doorbell(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"home_tablet": ["agenda"]})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["options"]["doorbell_camera"] == "camera.haustuer"
+
+
+async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
+    """Both dashboards appear right after setup and go away when switched off."""
+    await async_setup_component(hass, "http", {})
+    assert await async_setup_component(hass, "lovelace", {})
+    from homeassistant.components.lovelace.const import LOVELACE_DATA
+
+    entry = MockConfigEntry(domain=DOMAIN, options={"dashboards": ["phone", "tablet"], "modules": ["rooms"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    dashboards = hass.data[LOVELACE_DATA].dashboards
+    assert "bento-phone" in dashboards and "bento-tablet" in dashboards
+    conf = await dashboards["bento-tablet"].async_load(False)
+    assert conf == {"strategy": {"type": "custom:bento-home", "mode": "tablet"}}
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "dashboards": ["phone"]})
+    await hass.async_block_till_done()
+    assert "bento-tablet" not in hass.data[LOVELACE_DATA].dashboards
+    assert "bento-phone" in hass.data[LOVELACE_DATA].dashboards
+
+
+async def test_energy_detected_by_name(hass: HomeAssistant) -> None:
+    """Without power sensors in the energy settings, names still find them."""
+    from custom_components.bento_home.detect import async_detect_energy
+
+    def p(entity_id: str, name: str, value: str = "0") -> None:
+        hass.states.async_set(entity_id, value, {"device_class": "power", "unit_of_measurement": "W", "friendly_name": name})
+
+    p("sensor.sonnenbatterie_state_grid_in", "Sonnenbatterie Netz import")
+    p("sensor.sonnenbatterie_state_grid_out", "Sonnenbatterie Netz export")
+    p("sensor.sonnenbatterie_state_grid_inout", "Sonnenbatterie Netz import/export")
+    p("sensor.sonnenbatterie_state_production", "Sonnenbatterie Aktuelle Produktion")
+    p("sensor.sonnenbatterie_inverter_state_ppv", "Sonnenbatterie Spannungswandler Hybrid-Solarenergie 1")
+    p("sensor.sonnenbatterie_state_battery_in", "Sonnenbatterie Akku Ladeleistung")
+    p("sensor.sonnenbatterie_state_battery_out", "Sonnenbatterie Akku Entladeleistung")
+    p("sensor.sonnenbatterie_state_battery_inout", "Sonnenbatterie Akku Lade-/Entladeleistung")
+    p("sensor.sonnenbatterie_state_consumption_current", "Sonnenbatterie Aktueller Verbrauch")
+    p("sensor.waschmaschine_power", "Waschmaschine Leistung")
+    found = await async_detect_energy(hass)
+    assert found["grid_power"] == "sensor.sonnenbatterie_state_grid_in"
+    assert found["grid_export_power"] == "sensor.sonnenbatterie_state_grid_out"
+    assert found["solar_power"] == ["sensor.sonnenbatterie_state_production"]
+    assert found["battery_power"] == "sensor.sonnenbatterie_state_battery_out"
+    assert found["battery_charge_power"] == "sensor.sonnenbatterie_state_battery_in"
+    assert found["home_power"] == "sensor.sonnenbatterie_state_consumption_current"
+    assert "ev_power" not in found

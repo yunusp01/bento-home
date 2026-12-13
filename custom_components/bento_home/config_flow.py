@@ -377,6 +377,10 @@ class BentoHomeOptionsFlow(OptionsFlow):
         current = dict(self.config_entry.options)
         # Fields never saved before fall back to what was detected.
         self._values = {**suggested, **current}
+        # Appliance sections merge field by field, so a detected sensor still shows.
+        for kind in APPLIANCES:
+            if isinstance(suggested.get(kind), dict) and isinstance(current.get(kind), dict):
+                self._values[kind] = {**suggested[kind], **current[kind]}
         modules = current.get(CONF_MODULES, [])
         menu = [STEP_GENERAL]
         if MOD_ENERGY in modules:

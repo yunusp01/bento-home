@@ -17,8 +17,10 @@ from .const import (
     CONF_BATTERY_POWER,
     CONF_BATTERY_SOC,
     CONF_CONSUMERS,
+    CONF_EV_POWER,
     CONF_GRID_EXPORT_POWER,
     CONF_GRID_POWER,
+    CONF_HOME_POWER,
     CONF_SOLAR_POWER,
 )
 
@@ -176,39 +178,113 @@ def detect_heating_sensors(hass: HomeAssistant) -> list[str]:
     ][:8]
 
 
+_ROLE = {
+    "grid_in": re.compile(r"(netz|grid).{0,14}(bezug|import|kauf|purchas)|netzbezug|grid_?import|grid_in\b", re.I),
+    "grid_out": re.compile(r"(netz|grid).{0,14}(einspeis|export|feed)|einspeis|grid_?export|grid_out\b|feed.?in", re.I),
+    "solar": re.compile(r"\bpv\b|_pv|pv_|solar|photovolt|produktion|production|erzeugung|wechselrichter|inverter|balkon", re.I),
+    "bat_out": re.compile(r"(batter|akku|speicher|storage).{0,20}(entlad|discharg|_out\b)", re.I),
+    "bat_in": re.compile(r"(batter|akku|speicher|storage).{0,20}(?<!ent)(ladeleist|ladung|laden\b|charg(?!e.?level)|_in\b)", re.I),
+    "home": re.compile(r"(haus|house|home|geb(ä|ae)ude).{0,14}(verbrauch|consumption|load|bedarf)|consumption_current|aktueller verbrauch", re.I),
+    "ev": re.compile(r"wallbox|wall.?box|charger|ladestation|ladepunkt|evse|e.?auto", re.I),
+}
+# Values on these can be either sign or are not real totals, so they are never guessed.
+_AMBIGUOUS = re.compile(r"inout|in.?/.?out|import.?/.?export|lade.?/.?entlade|forecast|prognose|\bppv\b|\bipv\b|\bupv\b|_ppv|_ipv|_upv|spannungswandler", re.I)
+
+
+def _power_sensors(hass: HomeAssistant) -> list[State]:
+    return [
+        s
+        for s in _sensors_with_class(hass, "power")
+        if s.attributes.get("unit_of_measurement") in ("W", "kW", "MW")
+    ]
+
+
+def _device_of(hass: HomeAssistant, entity_id: str) -> str | None:
+    entry = er.async_get(hass).async_get(entity_id)
+    return entry.device_id if entry else None
+
+
+def _guess(hass: HomeAssistant, role: str, prefer_device: str | None = None, exclude: set[str] | None = None) -> str | None:
+    """The best power sensor for a role by its name, preferring one device."""
+    hits = []
+    for state in _power_sensors(hass):
+        if exclude and state.entity_id in exclude:
+            continue
+        text = _search_text(hass, state.entity_id, state)
+        if _AMBIGUOUS.search(text) or not _ROLE[role].search(text):
+            continue
+        # A sensor that also reads as the opposite direction is ambiguous.
+        other = {"grid_in": "grid_out", "grid_out": "grid_in", "bat_in": "bat_out", "bat_out": "bat_in"}.get(role)
+        if other and _ROLE[other].search(text):
+            continue
+        # Brand names such as "sonnenBatterie" must not turn a grid sensor into a battery one.
+        if role.startswith("bat") and (_ROLE["grid_in"].search(text) or _ROLE["grid_out"].search(text)):
+            continue
+        if role in ("home", "solar", "ev") and any(_ROLE[r].search(text) for r in ("grid_in", "grid_out", "bat_in", "bat_out")):
+            continue
+        hits.append(state.entity_id)
+    if not hits:
+        return None
+    if prefer_device:
+        for entity_id in hits:
+            if _device_of(hass, entity_id) == prefer_device:
+                return entity_id
+    return hits[0]
+
+
+def _power_on_device(hass: HomeAssistant, energy_entity: str | None, role: str | None = None) -> str | None:
+    """A power sensor on the same device as an energy statistic."""
+    if not energy_entity or not (device := _device_of(hass, energy_entity)):
+        return None
+    candidates = [s for s in _power_sensors(hass) if _device_of(hass, s.entity_id) == device]
+    candidates = [s for s in candidates if not _AMBIGUOUS.search(_search_text(hass, s.entity_id, s))]
+    if role:
+        named = [s for s in candidates if _ROLE[role].search(_search_text(hass, s.entity_id, s))]
+        if named:
+            return named[0].entity_id
+        if len(candidates) != 1:
+            return None
+    return candidates[0].entity_id if candidates else None
+
+
 async def async_detect_energy(hass: HomeAssistant) -> dict[str, Any]:
-    """Read power sensors from the Home Assistant energy settings."""
+    """Find power sensors: from the energy settings first, then by device, then by name."""
     result: dict[str, Any] = {}
+    prefs: dict[str, Any] = {}
     try:
         from homeassistant.components.energy.data import (  # noqa: PLC0415
             async_get_manager,
         )
 
         manager = await async_get_manager(hass)
-        prefs = manager.data
+        prefs = manager.data or {}
     except Exception:  # noqa: BLE001 - energy is optional, any failure means "nothing found"
         _LOGGER.debug("Energy settings not available", exc_info=True)
-        return result
-    if not prefs:
-        return result
 
     def exists(entity_id: str | None) -> bool:
         return bool(entity_id) and hass.states.get(entity_id) is not None
 
     solar: list[str] = []
+    grid_energy: tuple[str | None, str | None] = (None, None)
+    battery_energy: tuple[str | None, str | None] = (None, None)
     for source in prefs.get("energy_sources", []):
         kind = source.get("type")
         power_config = source.get("power_config") or {}
         if kind == "grid" and CONF_GRID_POWER not in result:
+            grid_energy = (source.get("stat_energy_from"), source.get("stat_energy_to"))
             if exists(power_config.get("stat_rate_from")):
                 result[CONF_GRID_POWER] = power_config["stat_rate_from"]
                 if exists(power_config.get("stat_rate_to")):
                     result[CONF_GRID_EXPORT_POWER] = power_config["stat_rate_to"]
             elif exists(source.get("stat_rate")):
                 result[CONF_GRID_POWER] = source["stat_rate"]
-        elif kind == "solar" and exists(source.get("stat_rate")):
-            solar.append(source["stat_rate"])
+        elif kind == "solar":
+            if exists(source.get("stat_rate")):
+                solar.append(source["stat_rate"])
+            elif found := _power_on_device(hass, source.get("stat_energy_from"), "solar"):
+                solar.append(found)
         elif kind == "battery" and CONF_BATTERY_POWER not in result:
+            battery_energy = (source.get("stat_energy_from"), source.get("stat_energy_to"))
             if exists(power_config.get("stat_rate_from")):
                 result[CONF_BATTERY_POWER] = power_config["stat_rate_from"]
                 if exists(power_config.get("stat_rate_to")):
@@ -217,8 +293,41 @@ async def async_detect_energy(hass: HomeAssistant) -> dict[str, Any]:
                 result[CONF_BATTERY_POWER] = source["stat_rate"]
             if exists(source.get("stat_soc")):
                 result[CONF_BATTERY_SOC] = source["stat_soc"]
+
+    # Grid and battery without power sensors in the energy settings: same device, then by name.
+    if CONF_GRID_POWER not in result:
+        grid_in = _power_on_device(hass, grid_energy[0], "grid_in") or _guess(hass, "grid_in")
+        if grid_in:
+            device = _device_of(hass, grid_in)
+            result[CONF_GRID_POWER] = grid_in
+            if grid_out := _power_on_device(hass, grid_energy[1], "grid_out") or _guess(hass, "grid_out", device):
+                result[CONF_GRID_EXPORT_POWER] = grid_out
+    anchor = _device_of(hass, result[CONF_GRID_POWER]) if CONF_GRID_POWER in result else None
+    if not solar and (found := _guess(hass, "solar", anchor)):
+        solar.append(found)
     if solar:
-        result[CONF_SOLAR_POWER] = solar
+        result[CONF_SOLAR_POWER] = list(dict.fromkeys(solar))
+    if CONF_BATTERY_POWER not in result:
+        bat_out = _power_on_device(hass, battery_energy[0], "bat_out") or _guess(hass, "bat_out", anchor)
+        if bat_out:
+            result[CONF_BATTERY_POWER] = bat_out
+            device = _device_of(hass, bat_out)
+            if bat_in := _power_on_device(hass, battery_energy[1], "bat_in") or _guess(hass, "bat_in", device):
+                result[CONF_BATTERY_CHARGE_POWER] = bat_in
+    if CONF_BATTERY_POWER in result and CONF_BATTERY_SOC not in result:
+        device = _device_of(hass, result[CONF_BATTERY_POWER])
+        socs = [
+            s for s in _sensors_with_class(hass, "battery")
+            if s.attributes.get("unit_of_measurement") == "%" and device and _device_of(hass, s.entity_id) == device
+        ]
+        # Prefer the real state of charge over a user-facing or reserve value.
+        socs.sort(key=lambda s: (0 if re.search(r"real|soc|ladestand|state_of_charge|charge", s.entity_id, re.I) and "user" not in s.entity_id else 1))
+        if socs:
+            result[CONF_BATTERY_SOC] = socs[0].entity_id
+    if home := _guess(hass, "home", anchor, exclude=set(solar)):
+        result[CONF_HOME_POWER] = home
+    if ev := _guess(hass, "ev"):
+        result[CONF_EV_POWER] = ev
 
     consumers = [
         device["stat_rate"]
