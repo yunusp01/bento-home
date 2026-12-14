@@ -434,8 +434,10 @@ const priceLevel = (c) => {
   return "mid";
 };
 
-/* Solar forecast from the energy settings (Forecast.Solar, Solcast, ...). */
+/* Solar forecast from the energy settings (Forecast.Solar, Solcast, ...), if the user turned it on. */
 async function loadForecast(hass, prefs) {
+  // Only when switched on in the energy step.
+  if (!cfgCache?.options?.solar_forecast) return null;
   if (!(prefs?.energy_sources || []).some((s) => s.type === "solar" && (s.config_entry_solar_forecast || []).length)) return null;
   const r = await hass.callWS({ type: "energy/solar_forecast" });
   const hours = new Map();

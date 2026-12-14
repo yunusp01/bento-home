@@ -31,6 +31,7 @@
           "ev_power": "Wallbox (W)",
           "consumers": "Großverbraucher",
           "consumer_threshold": "Großverbraucher anzeigen ab",
+          "solar_forecast": "PV-Prognose anzeigen",
           "price_entity": "Strompreis (Sensor oder Helfer)",
           "price_fixed": "Fester Strompreis",
           "feed_in_entity": "Einspeisevergütung (Sensor oder Helfer)",
@@ -50,7 +51,8 @@
           "price_entity": "Nur nötig, wenn in den Energie-Einstellungen kein Preis hinterlegt ist. Für dynamische Tarife (z. B. Tibber, aWATTar) den Preis-Sensor wählen, sonst einen Zahlen-Helfer in €/kWh.",
           "price_fixed": "Alternativ zum Sensor: dein Arbeitspreis in €/kWh, z. B. 0,32. Leer lassen, dann zeigt Bento keine Kosten.",
           "feed_in_entity": "Optional, nur bei PV und nur wenn sie nicht in den Energie-Einstellungen steht.",
-          "feed_in_fixed": "Optional, in €/kWh, z. B. 0,082."
+          "feed_in_fixed": "Optional, in €/kWh, z. B. 0,082.",
+          "solar_forecast": "Zeigt auf der Energieseite, wie viele kWh heute noch kommen und wann die Sonne am stärksten ist, und gibt morgens den Hinweis, wann sich Waschen lohnt. Dafür muss im Energie-Dashboard eine Prognose eingerichtet sein (z. B. Forecast.Solar oder Solcast). Ist eine eingerichtet, ist der Schalter schon an."
         }
       },
       "appliances": {
@@ -220,6 +222,7 @@
           "ev_power": "Wallbox (W)",
           "consumers": "Großverbraucher",
           "consumer_threshold": "Großverbraucher anzeigen ab",
+          "solar_forecast": "PV-Prognose anzeigen",
           "price_entity": "Strompreis (Sensor oder Helfer)",
           "price_fixed": "Fester Strompreis",
           "feed_in_entity": "Einspeisevergütung (Sensor oder Helfer)",
@@ -239,7 +242,8 @@
           "price_entity": "Nur nötig, wenn in den Energie-Einstellungen kein Preis hinterlegt ist. Für dynamische Tarife (z. B. Tibber, aWATTar) den Preis-Sensor wählen, sonst einen Zahlen-Helfer in €/kWh.",
           "price_fixed": "Alternativ zum Sensor: dein Arbeitspreis in €/kWh, z. B. 0,32. Leer lassen, dann zeigt Bento keine Kosten.",
           "feed_in_entity": "Optional, nur bei PV und nur wenn sie nicht in den Energie-Einstellungen steht.",
-          "feed_in_fixed": "Optional, in €/kWh, z. B. 0,082."
+          "feed_in_fixed": "Optional, in €/kWh, z. B. 0,082.",
+          "solar_forecast": "Zeigt auf der Energieseite, wie viele kWh heute noch kommen und wann die Sonne am stärksten ist, und gibt morgens den Hinweis, wann sich Waschen lohnt. Dafür muss im Energie-Dashboard eine Prognose eingerichtet sein (z. B. Forecast.Solar oder Solcast). Ist eine eingerichtet, ist der Schalter schon an."
         }
       },
       "appliances": {

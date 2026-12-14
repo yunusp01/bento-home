@@ -134,6 +134,7 @@ Die **Tageswerte in kWh** über den Kreisen kommen aus dem Energie-Dashboard von
 
 | Feld | Was eintragen | Hinweis |
 |---|---|---|
+| **PV-Prognose anzeigen** | Schalter | Zeigt auf der Energieseite „Sonne noch erwartet“ und morgens den Hinweis, wann sich Waschen lohnt. Braucht eine Prognose im Energie-Dashboard (z. B. Forecast.Solar oder Solcast). Ist dort eine eingerichtet, ist der Schalter schon an; aus = keine Prognose. |
 | **Strompreis (Sensor oder Helfer)** | Bei dynamischem Tarif (Tibber, aWATTar, EPEX …) den Preis-Sensor, sonst einen Zahlen-Helfer in €/kWh | Nur nötig, wenn im **Energie-Dashboard kein Preis** hinterlegt ist. |
 | **Fester Strompreis** | Dein Arbeitspreis, z. B. `0,32` | Statt Sensor. |
 | **Einspeisevergütung (Sensor oder Helfer)** | Optional, nur mit PV | |
@@ -256,7 +257,7 @@ Ein schmaler Streifen unter der Uhr (Tablet: über den Räumen). Er erscheint **
 | „1,2 kW Überschuss – guter Moment für den Trockner“ | mindestens 1 kW Einspeisung und eine Maschine aus Schritt 4 ist aus |
 | „Strom gerade günstig (21 ct/kWh)“ | nur bei dynamischem Tarif: Preis mindestens 10 % unter dem Tagesschnitt (bzw. „teuer“ 10 % darüber) |
 | „Batterie fast leer: Fenster Küche“ | eine Batterie unter 20 % (nur mit Modul Wartung) |
-| „Sonne heute 12–15 Uhr am stärksten – gut für die Waschmaschine“ | nur mit PV-Prognose im Energie-Dashboard, morgens vor der sonnigsten Zeit und wenn noch mindestens 3 kWh erwartet werden |
+| „Sonne heute 12–15 Uhr am stärksten – gut für die Waschmaschine“ | nur mit eingeschalteter PV-Prognose (Schritt 3), morgens vor der sonnigsten Zeit und wenn noch mindestens 3 kWh erwartet werden |
 
 Tipp auf einen Hinweis öffnet den Raum, das Gerät, den Kalender, die Energie- oder die Wartungsseite.
 
@@ -429,7 +430,7 @@ Oben Name, Temperatur, Luftfeuchte und ob alles zu ist (Tipp auf einen Wert → 
 | **Stromkosten heute** | Betrag in € und darunter der **Durchschnittspreis** pro kWh, den du heute bezahlt hast | – |
 | **Vergütung heute** | Was die Einspeisung heute gebracht hat | – |
 | **Strompreis jetzt** | Aktueller Preis. Bei dynamischem Tarif mit **Ampel**: grün „günstig“ (≥ 10 % unter dem Tagesschnitt), gelb „normal“, rot „teuer“ (≥ 10 % darüber), daneben der Tagesschnitt | Preis-Sensor mit Verlauf |
-| **Sonne noch erwartet** | Nur mit PV-Prognose (z. B. Forecast.Solar oder Solcast im Energie-Dashboard): wie viele kWh heute noch kommen und wann die Sonne am stärksten ist | – |
+| **Sonne noch erwartet** | Nur wenn „PV-Prognose anzeigen“ in Schritt 3 an ist: wie viele kWh heute noch kommen und wann die Sonne am stärksten ist | – |
 | **Verbrauch heute** | Jedes Gerät aus dem Energie-Dashboard mit seinem Verbrauch von heute, größter zuerst | Gerät → Verlauf |
 | **Verlauf** | Diagramme von Home Assistant: Verbrauch nach Stunden bzw. Tagen und nach Geräten | Oben den **Zeitraum** wählen (Tag, Woche, Monat, Jahr) und mit den Pfeilen blättern |
 

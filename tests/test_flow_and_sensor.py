@@ -38,6 +38,9 @@ async def test_full_wizard(hass: HomeAssistant) -> None:
     assert result["step_id"] == "rooms"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"room_areas": []})
     assert result["step_id"] == "energy"
+    # No forecast in the energy settings, so the forecast switch is offered but off.
+    forecast = next(k for k in result["data_schema"].schema if str(k) == "solar_forecast")
+    assert forecast.description["suggested_value"] is False
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"consumer_threshold": 25})
     assert result["step_id"] == "appliances"
     # The washer power sensor was detected by its name.

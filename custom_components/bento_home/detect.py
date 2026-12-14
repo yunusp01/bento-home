@@ -25,6 +25,7 @@ from .const import (
     CONF_GRID_EXPORT_POWER,
     CONF_GRID_POWER,
     CONF_HOME_POWER,
+    CONF_SOLAR_FORECAST,
     CONF_SOLAR_POWER,
 )
 
@@ -326,6 +327,11 @@ async def async_detect_energy(hass: HomeAssistant) -> dict[str, Any]:
         solar.append(found)
     if solar:
         result[CONF_SOLAR_POWER] = list(dict.fromkeys(solar))
+    # Offer the forecast switched on only when the energy settings already have one.
+    result[CONF_SOLAR_FORECAST] = any(
+        source.get("type") == "solar" and source.get("config_entry_solar_forecast")
+        for source in prefs.get("energy_sources", [])
+    )
     if CONF_BATTERY_POWER not in result:
         bat_out = _power_on_device(hass, battery_energy[0], "bat_out") or _guess(hass, "bat_out", anchor)
         if bat_out:

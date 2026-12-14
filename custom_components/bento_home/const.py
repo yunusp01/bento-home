@@ -173,6 +173,7 @@ def default_title(language: str | None, mode: str) -> str:
 CONF_THEME: Final = "theme"
 THEMES: Final = ("auto", "dark", "light")
 
+CONF_SOLAR_FORECAST: Final = "solar_forecast"
 CONF_PRICE_ENTITY: Final = "price_entity"
 CONF_PRICE_FIXED: Final = "price_fixed"
 CONF_FEED_IN_ENTITY: Final = "feed_in_entity"

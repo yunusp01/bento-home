@@ -118,6 +118,7 @@ if (VARIANTS.includes("hints")) {
 add("sensor.strompreis", "0.214", { unit_of_measurement: "EUR/kWh", friendly_name: "Strompreis", avg_price: 0.291 });
 CFG.options.price_entity = "sensor.strompreis";
 CFG.options.feed_in_fixed = 0.082;
+CFG.options.solar_forecast = true;
 if (VARIANTS.includes("reduced")) {
   CFG.options.home_tablet = ["rooms", "waste", "sc_security", "sc_cameras", "sc_all_off", "sc_heating"];
   CFG.options.home_phone = ["rooms", "waste", "sc_security", "sc_cameras", "sc_all_off", "sc_heating"];

@@ -31,6 +31,7 @@
           "ev_power": "Wallbox / EV charger (W)",
           "consumers": "Big consumers",
           "consumer_threshold": "Show a consumer above",
+          "solar_forecast": "Show solar forecast",
           "price_entity": "Electricity price (sensor or helper)",
           "price_fixed": "Fixed electricity price",
           "feed_in_entity": "Feed-in tariff (sensor or helper)",
@@ -50,7 +51,8 @@
           "price_entity": "Only needed if no price is set in the energy settings. For dynamic tariffs (e.g. Tibber, aWATTar) pick the price sensor, otherwise a number helper in €/kWh.",
           "price_fixed": "Instead of a sensor: your price per kWh, e.g. 0.32. Leave empty and Bento shows no costs.",
           "feed_in_entity": "Optional, only with solar and only if it is not in the energy settings.",
-          "feed_in_fixed": "Optional, per kWh, e.g. 0.082."
+          "feed_in_fixed": "Optional, per kWh, e.g. 0.082.",
+          "solar_forecast": "Shows on the energy page how many kWh are still expected today and when the sun is strongest, and hints in the morning when it pays to run the washer. Needs a forecast in the energy dashboard (e.g. Forecast.Solar or Solcast). If one is set up, this is already on."
         }
       },
       "appliances": {
@@ -220,6 +222,7 @@
           "ev_power": "Wallbox / EV charger (W)",
           "consumers": "Big consumers",
           "consumer_threshold": "Show a consumer above",
+          "solar_forecast": "Show solar forecast",
           "price_entity": "Electricity price (sensor or helper)",
           "price_fixed": "Fixed electricity price",
           "feed_in_entity": "Feed-in tariff (sensor or helper)",
@@ -239,7 +242,8 @@
           "price_entity": "Only needed if no price is set in the energy settings. For dynamic tariffs (e.g. Tibber, aWATTar) pick the price sensor, otherwise a number helper in €/kWh.",
           "price_fixed": "Instead of a sensor: your price per kWh, e.g. 0.32. Leave empty and Bento shows no costs.",
           "feed_in_entity": "Optional, only with solar and only if it is not in the energy settings.",
-          "feed_in_fixed": "Optional, per kWh, e.g. 0.082."
+          "feed_in_fixed": "Optional, per kWh, e.g. 0.082.",
+          "solar_forecast": "Shows on the energy page how many kWh are still expected today and when the sun is strongest, and hints in the morning when it pays to run the washer. Needs a forecast in the energy dashboard (e.g. Forecast.Solar or Solcast). If one is set up, this is already on."
         }
       },
       "appliances": {

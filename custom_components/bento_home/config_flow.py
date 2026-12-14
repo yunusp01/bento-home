@@ -17,6 +17,7 @@ from homeassistant.data_entry_flow import section
 from homeassistant.helpers.selector import (
     AreaSelector,
     AreaSelectorConfig,
+    BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
     NumberSelector,
@@ -65,6 +66,7 @@ from .const import (
     CONF_NOTIFY_TARGETS,
     CONF_PRICE_ENTITY,
     CONF_PRICE_FIXED,
+    CONF_SOLAR_FORECAST,
     CONF_QUICK,
     CONF_THEME,
     CONF_WASTE_TIME,
@@ -173,6 +175,7 @@ def _energy_schema() -> vol.Schema:
             vol.Required(CONF_CONSUMER_THRESHOLD, default=DEFAULT_CONSUMER_THRESHOLD): NumberSelector(
                 NumberSelectorConfig(min=1, max=2000, step=1, unit_of_measurement="W", mode=NumberSelectorMode.BOX)
             ),
+            vol.Optional(CONF_SOLAR_FORECAST, default=False): BooleanSelector(),
             vol.Optional(CONF_PRICE_ENTITY): _entities(["sensor", "input_number", "number"], multiple=False),
             vol.Optional(CONF_PRICE_FIXED): NumberSelector(
                 NumberSelectorConfig(min=0, max=5, step=0.001, unit_of_measurement="€/kWh", mode=NumberSelectorMode.BOX)
