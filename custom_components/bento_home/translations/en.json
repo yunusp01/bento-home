@@ -148,10 +148,12 @@
         "title": "Rooms",
         "description": "These rooms were found in your Home Assistant areas. Deselect the ones you don't want on the dashboard, e.g. a utility room. Rooms without devices are never shown.",
         "data": {
-          "room_areas": "Show rooms"
+          "room_areas": "Show rooms",
+          "room_order": "Order"
         },
         "data_description": {
-          "room_areas": "Add areas you create later in Home Assistant here."
+          "room_areas": "Add areas you create later in Home Assistant here.",
+          "room_order": "Like Home Assistant: rooms follow Settings → Areas, where you can drag floors and areas into place. Like the selection: the order in which you picked them above."
         }
       },
       "names": {
@@ -353,10 +355,12 @@
         "title": "Rooms",
         "description": "These rooms were found in your Home Assistant areas. Deselect the ones you don't want on the dashboard, e.g. a utility room. Rooms without devices are never shown.",
         "data": {
-          "room_areas": "Show rooms"
+          "room_areas": "Show rooms",
+          "room_order": "Order"
         },
         "data_description": {
-          "room_areas": "Add areas you create later in Home Assistant here."
+          "room_areas": "Add areas you create later in Home Assistant here.",
+          "room_order": "Like Home Assistant: rooms follow Settings → Areas, where you can drag floors and areas into place. Like the selection: the order in which you picked them above."
         }
       },
       "names": {
@@ -455,6 +459,12 @@
         "window_heating": "Window open while the heating is on",
         "alarm": "Smoke, water or gas detector goes off",
         "battery": "Batteries almost empty (once a day at 10:00)"
+      }
+    },
+    "room_order": {
+      "options": {
+        "ha": "Like Home Assistant (Settings → Areas)",
+        "list": "Like the selection above"
       }
     }
   },

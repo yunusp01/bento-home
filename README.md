@@ -105,7 +105,10 @@ Du kannst eins oder beide wählen. Jedes ist für sich vollständig.
 
 Hier stehen alle Bereiche, in denen Geräte sind – **alle vorausgewählt**. Wähle ab, was du nicht auf dem Dashboard sehen willst, z. B. Technikraum, Abstellkammer oder Dachboden.
 
-- Die **Reihenfolge** auf dem Dashboard ist die Reihenfolge in dieser Liste. Verschieben lässt sich ein Raum in der Auswahl nicht: Ein entfernter und wieder hinzugefügter Raum landet am Ende. Für eine ganz neue Reihenfolge alle Räume entfernen und in der gewünschten Reihenfolge neu auswählen. Liegen die Räume auf mehreren Etagen, gilt diese Reihenfolge innerhalb jeder Etage.
+- **Reihenfolge** – zwei Möglichkeiten:
+  - **Wie in Home Assistant** (Standard): Die Räume stehen so wie unter *Einstellungen → Bereiche*. Dort kannst du Etagen und Bereiche **mit der Maus verschieben**. Nach dem Verschieben das Dashboard einmal neu laden.
+  - **Wie in der Auswahl oben**: in der Reihenfolge, in der du die Räume ausgewählt hast. Verschieben lässt sich ein Raum in der Auswahl nicht – ein entfernter und wieder hinzugefügter Raum landet am Ende.
+- Liegen die Räume auf mehreren Etagen, gilt die Reihenfolge innerhalb jeder Etage.
 - Ein Raum erscheint nur, wenn er etwas zum Anzeigen hat (Temperatur, Thermostat, Licht, Fenster, Rollladen …).
 - **Neue Bereiche**, die du später anlegst, musst du hier hinzufügen.
 
@@ -499,7 +502,7 @@ Alternativ gibt es das Ereignis `bento_home_appliance_finished` mit `entity_id`,
 ## Häufige Fragen
 
 **Wie ändere ich die Reihenfolge der Räume?**
-Unter *Konfigurieren → Räume*. Die Reihenfolge der Auswahl ist die Reihenfolge auf dem Dashboard – siehe [Schritt 2](#schritt-2--räume).
+Am einfachsten unter *Einstellungen → Bereiche*: Etagen und Bereiche mit der Maus an die richtige Stelle ziehen, dann das Dashboard neu laden. Das gilt, solange unter *Konfigurieren → Räume* die Reihenfolge „Wie in Home Assistant“ gewählt ist (Standard) – siehe [Schritt 2](#schritt-2--räume).
 
 **Ein Raum fehlt.**
 Ist er in Schritt 2 ausgewählt? Hat er Geräte mit einem Bereich? Neue Bereiche musst du unter *Konfigurieren → Räume* hinzufügen.

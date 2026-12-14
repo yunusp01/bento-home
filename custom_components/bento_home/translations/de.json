@@ -148,10 +148,12 @@
         "title": "Räume",
         "description": "Diese Räume hat Bento Home Dashboard gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
         "data": {
-          "room_areas": "Räume anzeigen"
+          "room_areas": "Räume anzeigen",
+          "room_order": "Reihenfolge"
         },
         "data_description": {
-          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu."
+          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu.",
+          "room_order": "Wie in Home Assistant: Die Räume stehen so wie unter Einstellungen → Bereiche – dort lassen sich Etagen und Bereiche mit der Maus verschieben. Wie in der Auswahl: in der Reihenfolge, in der du sie oben ausgewählt hast."
         }
       },
       "names": {
@@ -353,10 +355,12 @@
         "title": "Räume",
         "description": "Diese Räume hat Bento Home Dashboard gefunden (aus deinen Home-Assistant-Bereichen). Wähle ab, was nicht auf dem Dashboard erscheinen soll, z. B. Technikraum oder Abstellkammer. Räume ohne Geräte werden ohnehin nicht gezeigt.",
         "data": {
-          "room_areas": "Räume anzeigen"
+          "room_areas": "Räume anzeigen",
+          "room_order": "Reihenfolge"
         },
         "data_description": {
-          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu."
+          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu.",
+          "room_order": "Wie in Home Assistant: Die Räume stehen so wie unter Einstellungen → Bereiche – dort lassen sich Etagen und Bereiche mit der Maus verschieben. Wie in der Auswahl: in der Reihenfolge, in der du sie oben ausgewählt hast."
         }
       },
       "names": {
@@ -455,6 +459,12 @@
         "window_heating": "Fenster offen, während die Heizung läuft",
         "alarm": "Rauch-, Wasser- oder Gasmelder löst aus",
         "battery": "Batterien fast leer (einmal täglich um 10 Uhr)"
+      }
+    },
+    "room_order": {
+      "options": {
+        "ha": "Wie in Home Assistant (Einstellungen → Bereiche)",
+        "list": "Wie in der Auswahl oben"
       }
     }
   },

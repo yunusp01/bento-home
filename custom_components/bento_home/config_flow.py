@@ -76,6 +76,8 @@ from .const import (
     NOTIFY_EVENTS,
     THEMES,
     CONF_ROOM_AREAS,
+    CONF_ROOM_ORDER,
+    ROOM_ORDERS,
     CONF_SOLAR_POWER,
     CONF_WASTE_CALENDAR,
     CONF_WEATHER,
@@ -260,7 +262,14 @@ def _notify_schema(hass: HomeAssistant) -> vol.Schema:
 
 
 def _rooms_schema() -> vol.Schema:
-    return vol.Schema({vol.Optional(CONF_ROOM_AREAS): AreaSelector(AreaSelectorConfig(multiple=True))})
+    return vol.Schema(
+        {
+            vol.Optional(CONF_ROOM_AREAS): AreaSelector(AreaSelectorConfig(multiple=True)),
+            vol.Required(CONF_ROOM_ORDER, default="ha"): SelectSelector(
+                SelectSelectorConfig(options=list(ROOM_ORDERS), mode=SelectSelectorMode.LIST, translation_key=CONF_ROOM_ORDER)
+            ),
+        }
+    )
 
 
 def _names_schema(dashboards: list[str]) -> vol.Schema:
@@ -557,6 +566,7 @@ class BentoHomeOptionsFlow(OptionsFlow):
         if user_input is not None:
             new = dict(self.config_entry.options)
             new[CONF_ROOM_AREAS] = user_input.get(CONF_ROOM_AREAS, [])
+            new[CONF_ROOM_ORDER] = user_input.get(CONF_ROOM_ORDER, "ha")
             new.pop(CONF_HIDDEN_AREAS, None)
             return self.async_create_entry(data=new)
         values = dict(self._values)

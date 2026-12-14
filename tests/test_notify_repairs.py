@@ -154,3 +154,17 @@ async def test_migration_adds_hints(hass: HomeAssistant) -> None:
     assert entry.minor_version == 2
     assert entry.options["home_tablet"] == ["hints", "rooms"]
     assert entry.options["theme"] == "dark"
+
+
+async def test_room_order_option(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, room_areas=["bad", "kueche"])
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "rooms"})
+    order = next(k for k in result["data_schema"].schema if str(k) == "room_order")
+    assert order.default() == "ha"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"room_areas": ["kueche", "bad"], "room_order": "list"}
+    )
+    await hass.async_block_till_done()
+    assert entry.options["room_areas"] == ["kueche", "bad"]
+    assert entry.options["room_order"] == "list"

@@ -157,6 +157,8 @@ def home_items(modules: list[str], mode: str) -> list[str]:
     ]
 
 CONF_ROOM_AREAS: Final = "room_areas"
+CONF_ROOM_ORDER: Final = "room_order"
+ROOM_ORDERS: Final = ("ha", "list")
 CONF_TITLE_PHONE: Final = "title_phone"
 CONF_TITLE_TABLET: Final = "title_tablet"
 TITLE_KEYS: Final = {MODE_PHONE: CONF_TITLE_PHONE, MODE_TABLET: CONF_TITLE_TABLET}

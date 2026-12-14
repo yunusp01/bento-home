@@ -6,7 +6,7 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.5.0";
+const VERSION = "0.5.1";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */
@@ -492,8 +492,11 @@ function buildModel(hass, cfg) {
   const floorIndex = new Map(floors.map((f, i) => [f.floor_id, i]));
   // Rooms the user picked, in the order of the list; without a choice all areas by floor.
   const picked = Array.isArray(o.room_areas) ? o.room_areas : null;
+  // "Like Home Assistant": floors and areas in the order dragged into place under Settings → Areas.
+  const areaIndex = new Map(Object.keys(hass.areas || {}).map((id, i) => [id, i]));
+  const haOrder = (x, y) => (floorIndex.get(x.floor_id) ?? 999) - (floorIndex.get(y.floor_id) ?? 999) || (areaIndex.get(x.area_id) ?? 0) - (areaIndex.get(y.area_id) ?? 0);
   const areas = picked
-    ? picked.map((id) => hass.areas?.[id]).filter(Boolean)
+    ? picked.map((id) => hass.areas?.[id]).filter(Boolean).sort((x, y) => (o.room_order === "list" ? 0 : haOrder(x, y)))
     : Object.values(hass.areas || {})
       .filter((a) => !hidden.has(a.area_id))
       .map((a, i) => ({ a, i }))
