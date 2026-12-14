@@ -105,7 +105,7 @@ Du kannst eins oder beide wählen. Jedes ist für sich vollständig.
 
 Hier stehen alle Bereiche, in denen Geräte sind – **alle vorausgewählt**. Wähle ab, was du nicht auf dem Dashboard sehen willst, z. B. Technikraum, Abstellkammer oder Dachboden.
 
-- Die **Reihenfolge** auf dem Dashboard ist die Reihenfolge in dieser Liste.
+- Die **Reihenfolge** auf dem Dashboard ist die Reihenfolge in dieser Liste. Verschieben lässt sich ein Raum in der Auswahl nicht: Ein entfernter und wieder hinzugefügter Raum landet am Ende. Für eine ganz neue Reihenfolge alle Räume entfernen und in der gewünschten Reihenfolge neu auswählen. Liegen die Räume auf mehreren Etagen, gilt diese Reihenfolge innerhalb jeder Etage.
 - Ein Raum erscheint nur, wenn er etwas zum Anzeigen hat (Temperatur, Thermostat, Licht, Fenster, Rollladen …).
 - **Neue Bereiche**, die du später anlegst, musst du hier hinzufügen.
 
@@ -135,7 +135,7 @@ Die **Tageswerte in kWh** über den Kreisen kommen aus dem Energie-Dashboard von
 | Feld | Was eintragen | Hinweis |
 |---|---|---|
 | **PV-Prognose anzeigen** | Schalter | Zeigt auf der Energieseite „Sonne noch erwartet“ und morgens den Hinweis, wann sich Waschen lohnt. Braucht eine Prognose im Energie-Dashboard (z. B. Forecast.Solar oder Solcast). Ist dort eine eingerichtet, ist der Schalter schon an; aus = keine Prognose. |
-| **Strompreis (Sensor oder Helfer)** | Bei dynamischem Tarif (Tibber, aWATTar, EPEX …) den Preis-Sensor, sonst einen Zahlen-Helfer in €/kWh | Nur nötig, wenn im **Energie-Dashboard kein Preis** hinterlegt ist. |
+| **Strompreis (Sensor oder Helfer)** | Bei dynamischem Tarif (Tibber, aWATTar, EPEX …) den Preis-Sensor, sonst einen Zahlen-Helfer in €/kWh | Nur nötig, wenn im **Energie-Dashboard kein Preis** hinterlegt ist. Sensoren in **ct/kWh** werden automatisch in €/kWh umgerechnet. |
 | **Fester Strompreis** | Dein Arbeitspreis, z. B. `0,32` | Statt Sensor. |
 | **Einspeisevergütung (Sensor oder Helfer)** | Optional, nur mit PV | |
 | **Feste Einspeisevergütung** | z. B. `0,082` | Statt Sensor. |
@@ -200,7 +200,7 @@ Bento schickt dir Nachrichten aufs Handy, **ohne dass du eine Automation schreib
 | **Müll am Vorabend** | Zur eingestellten Uhrzeit, wenn morgen etwas im Müllkalender steht: „Morgen: Biotonne, Gelber Sack rausstellen“. |
 | **Fenster offen bei Heizung** | Ein Fenster- oder Öffnungskontakt ist länger als die eingestellte Zeit offen **und** ein Thermostat im selben Raum heizt. Wird das Fenster vorher geschlossen, kommt nichts. |
 | **Melder** | Sofort, wenn ein Rauch-, CO-, Gas-, Wasser- oder Hitzemelder auslöst. |
-| **Batterien** | Einmal täglich um 10 Uhr, wenn eine Batterie **neu** unter 20 % gefallen ist. Dieselbe Batterie wird nicht jeden Tag wieder gemeldet. |
+| **Batterien** | Einmal täglich um 10 Uhr, wenn eine Batterie **neu** unter 20 % gefallen ist. Dieselbe Batterie wird nicht jeden Tag wieder gemeldet. Der **Hausakku** und die **Handys** mit der Home-Assistant-App zählen nicht dazu. |
 
 ### Schritt 7 – Startseite
 
@@ -375,7 +375,7 @@ Oben die Alarmanlage mit Scharf/Unscharf, die Melder sowie Schlösser und Tore. 
 
 - **Updates**: alle wartenden Updates mit neuer Version; Tipp öffnet das Update.
 - **Reparaturhinweise** (nur für Admins): Anzahl, Tipp öffnet die Liste.
-- **Batteriestände**: alle Geräte, **niedrigster zuerst**, als Balken – **rot unter 20 %**, **orange unter 40 %**, sonst grün. Der Hausakku zählt nicht dazu.
+- **Batteriestände**: alle Geräte, **niedrigster zuerst**, als Balken – **rot unter 20 %**, **orange unter 40 %**, sonst grün. Der Hausakku und die Akkus der Handys (Home-Assistant-App) zählen nicht dazu.
 
 ### Klingel
 
@@ -497,6 +497,9 @@ Alternativ gibt es das Ereignis `bento_home_appliance_finished` mit `entity_id`,
 **Diagnose herunterladen.** *Einstellungen → Geräte & Dienste → Bento Home Dashboard → ⋮ → Diagnose herunterladen*. Die Datei enthält deine Bento-Einstellungen, den Zustand jedes eingetragenen Sensors und was die automatische Erkennung heute finden würde. Hänge sie an, wenn du auf GitHub ein Problem meldest – Passwörter oder Standortdaten sind nicht enthalten.
 
 ## Häufige Fragen
+
+**Wie ändere ich die Reihenfolge der Räume?**
+Unter *Konfigurieren → Räume*. Die Reihenfolge der Auswahl ist die Reihenfolge auf dem Dashboard – siehe [Schritt 2](#schritt-2--räume).
 
 **Ein Raum fehlt.**
 Ist er in Schritt 2 ausgewählt? Hat er Geräte mit einem Bereich? Neue Bereiche musst du unter *Konfigurieren → Räume* hinzufügen.

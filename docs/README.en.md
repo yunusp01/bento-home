@@ -37,7 +37,7 @@ Everything runs locally. No data leaves your Home Assistant.
 Bento Home prefills everything it finds. Every field may stay empty.
 
 1. **Dashboards and modules.** Choose *Phone* (one scrolling column) and/or *Tablet* (fits one screen without scrolling). Then choose modules: rooms, energy, heating, waste, appliances, shutters & garage, doors & locks, quick access, device search, security, cameras, media, people at home, maintenance, robots, appointments. Also pick a weather entity for the clock and the **colours**: *Automatic* (follows Home Assistant's light/dark mode), *Dark* or *Light*.
-2. **Rooms.** All areas with devices are preselected. Deselect the ones you don't want. The list order is the dashboard order.
+2. **Rooms.** All areas with devices are preselected. Deselect the ones you don't want. The list order is the dashboard order. Rooms can't be dragged in the selector: a room you remove and add again goes to the end, so for a new order remove all rooms and pick them again in the order you want. With floors, the order applies within each floor.
 3. **Energy.**
    - **Grid power:** positive means import. One signed sensor is enough. Use the export field only if export is a separate sensor.
    - **Solar:** several sensors are added up. Don't enter the same PV value twice.
@@ -47,7 +47,7 @@ Bento Home prefills everything it finds. Every field may stay empty.
    - **Big consumers:** power sensors shown under "Running now" only while they draw more than the threshold.
 
    Each circle of the flow only appears if its sensor exists. Daily kWh come from the HA energy dashboard.
-   - **Electricity price and feed-in tariff:** only needed if the energy dashboard has no price. Pick a price sensor (Tibber, aWATTar …) or a number helper, or type a fixed price. Bento then shows today's cost under the grid circle and on the energy page.
+   - **Electricity price and feed-in tariff:** only needed if the energy dashboard has no price. Pick a price sensor (Tibber, aWATTar …) or a number helper, or type a fixed price. Sensors in ct/kWh are converted automatically. Bento then shows today's cost under the grid circle and on the energy page.
 
    **Where costs come from, in this order:** the prices or cost entities of the HA energy dashboard; otherwise Bento multiplies each hour's energy by that hour's price; with no price anywhere, no money is shown. With a dynamic tariff the energy page also shows a **price light**: green (≥ 10 % below today's average), yellow, red (≥ 10 % above). With **Show solar forecast** switched on (needs a forecast such as Forecast.Solar or Solcast in the energy dashboard; already on if one exists) it shows how many kWh are still expected today and when the sun is strongest.
 4. **Appliances.** Choose a power sensor for the washer, dryer and dish washer, and optionally an energy sensor for today's kWh. "Finished after" is how long the power must stay near zero before the programme counts as finished, so pauses don't trigger it. Each appliance gets a status sensor (`off` / `running` / `finished`).
@@ -69,7 +69,7 @@ Bento Home prefills everything it finds. Every field may stay empty.
    - **Waste the evening before** at the time you choose (default 18:00).
    - **Window open while the heating in the same room is on** for longer than the set minutes (default 15).
    - **Smoke, CO, gas, water or heat detector** goes off – immediately.
-   - **Batteries** newly below 20 %, once a day at 10:00.
+   - **Batteries** newly below 20 %, once a day at 10:00. The home battery and phones with the Home Assistant app don't count.
 7. **Start page.** Choose separately for phone and tablet what the start page shows. On the tablet, the remaining tiles share the screen. Upright and small tablets get their own arrangement (more room rows, buttons below the energy flow) and rearrange instantly when turned.
 8. **Names.** What the dashboards are called in the sidebar.
 
