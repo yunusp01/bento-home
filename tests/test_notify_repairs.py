@@ -88,6 +88,10 @@ async def test_waste_and_battery(hass: HomeAssistant, freezer: FrozenDateTimeFac
 
     hass.services.async_register("calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY)
     hass.states.async_set("sensor.tuer_batterie", "12", {"device_class": "battery", "friendly_name": "Tür"})
+    # Neither the home battery nor a phone counts as maintenance.
+    hass.states.async_set("sensor.akku_soc", "8", {"device_class": "battery", "friendly_name": "Hausakku"})
+    er.async_get(hass).async_get_or_create("sensor", "mobile_app", "pixel_battery", suggested_object_id="pixel_battery_level")
+    hass.states.async_set("sensor.pixel_battery_level", "9", {"device_class": "battery", "friendly_name": "Pixel"})
     freezer.move_to(dt_util.start_of_local_day() + timedelta(hours=9, minutes=59))
     await _setup(
         hass,
@@ -95,6 +99,7 @@ async def test_waste_and_battery(hass: HomeAssistant, freezer: FrozenDateTimeFac
         notify_events=["waste", "battery"],
         waste_calendar="calendar.muell",
         waste_time="18:00:00",
+        battery_soc="sensor.akku_soc",
     )
     freezer.tick(timedelta(minutes=1))
     async_fire_time_changed(hass)

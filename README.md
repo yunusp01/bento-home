@@ -213,6 +213,7 @@ So teilt das Tablet den Platz auf:
 - **Oben**: Uhr, dann Müll, Termine und eine Spalte mit Medien, Garagen und Geräten – je nachdem, was gewählt ist.
 - **Mitte**: Räume in höchstens 2 Reihen (bis 14 Räume), bei sehr vielen 3. Darüber eine schmale Leiste mit den **Etagen** (nur wenn deine Räume auf mindestens zwei Etagen liegen) und rechts daneben die **Hinweise**.
 - **Unten**: Energiefluss und Tasten. Ohne Energiefluss bekommen die Tasten die ganze Breite.
+- **Hochformat und kleine Tablets** werden erkannt: Im Hochformat stehen Müll und Termine unter der Uhr, die Räume bekommen mehr Reihen und die Tasten liegen unter dem Energiefluss. Dreht man das Tablet, ordnet sich die Seite sofort neu.
 
 ### Schritt 8 – Namen
 

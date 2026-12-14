@@ -349,17 +349,21 @@ const statChange = async (hass, id) => {
     return r && typeof r.change === "number" ? r.change : null;
   } catch (e) { return null; }
 };
+// Some tariffs report cents per kWh; everything is calculated in the currency itself.
+const priceFactor = (hass, entity) => (/ct|cent/i.test(st(hass, entity)?.attributes.unit_of_measurement || "") ? 0.01 : 1);
+const priceNow = (hass, entity) => { const v = num(hass, entity); return v === null ? null : v * priceFactor(hass, entity); };
 const PRICE_AVG_ATTRS = ["avg_price", "average", "average_price", "price_average", "mean", "mean_price", "today_avg", "avg"];
 // Today's hourly energy multiplied by the price of that hour; a missing price history falls back to the current price.
 async function priced(hass, energyIds, entity, fixed, kwh) {
   if (!entity) return fixed !== null && fixed !== undefined ? kwh * Number(fixed) : null;
-  const now = num(hass, entity);
+  const now = priceNow(hass, entity);
+  const f = priceFactor(hass, entity);
   let r = null;
   try {
     r = await hass.callWS({ type: "recorder/statistics_during_period", start_time: todayStart().toISOString(),
       statistic_ids: [...energyIds, entity], period: "hour", types: ["change", "mean"], units: { energy: "kWh" } });
   } catch (e) { r = null; }
-  const prices = new Map(((r && r[entity]) || []).map((x) => [Number(new Date(x.start)), x.mean]));
+  const prices = new Map(((r && r[entity]) || []).filter((x) => typeof x.mean === "number").map((x) => [Number(new Date(x.start)), x.mean * f]));
   if (!prices.size) return now !== null ? kwh * now : null;
   let total = 0;
   for (const id of energyIds) {
@@ -373,18 +377,19 @@ async function priced(hass, energyIds, entity, fixed, kwh) {
 async function priceMean(hass, entity) {
   const s = st(hass, entity);
   if (!s) return null;
-  for (const k of PRICE_AVG_ATTRS) if (typeof s.attributes[k] === "number") return s.attributes[k];
+  const f = priceFactor(hass, entity);
+  for (const k of PRICE_AVG_ATTRS) if (typeof s.attributes[k] === "number") return s.attributes[k] * f;
   for (const k of ["today", "raw_today", "prices_today"]) {
     const list = s.attributes[k];
     if (Array.isArray(list) && list.length) {
       const vals = list.map((x) => (typeof x === "number" ? x : Number(x?.value ?? x?.price ?? x?.total))).filter((x) => !isNaN(x));
-      if (vals.length) return vals.reduce((a, b) => a + b, 0) / vals.length;
+      if (vals.length) return (vals.reduce((a, b) => a + b, 0) / vals.length) * f;
     }
   }
   try {
     const r = await hass.callWS({ type: "recorder/statistics_during_period", start_time: todayStart().toISOString(), statistic_ids: [entity], period: "hour", types: ["mean"] });
     const vals = ((r && r[entity]) || []).map((x) => x.mean).filter((x) => typeof x === "number");
-    return vals.length >= 3 ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+    return vals.length >= 3 ? (vals.reduce((a, b) => a + b, 0) / vals.length) * f : null;
   } catch (e) { return null; }
 }
 async function loadCosts(hass, prefs, ids, totals) {
@@ -421,7 +426,7 @@ async function loadCosts(hass, prefs, ids, totals) {
   if (comp === null && (o.feed_in_entity || has(o.feed_in_fixed)) && totals.gridOut) {
     comp = await priced(hass, ids.gridOut, o.feed_in_entity, o.feed_in_fixed, totals.gridOut);
   }
-  const price = priceEntity ? num(hass, priceEntity) : priceFixed !== null ? Number(priceFixed) : null;
+  const price = priceEntity ? priceNow(hass, priceEntity) : priceFixed !== null ? Number(priceFixed) : null;
   const mean = priceEntity ? await priceMean(hass, priceEntity) : null;
   if (cost === null && comp === null && price === null) return null;
   return { cost, comp, price, mean, priceEntity, avg: cost !== null && totals.gridIn > 0.05 ? cost / totals.gridIn : null };
@@ -538,7 +543,8 @@ function buildModel(hass, cfg) {
   const robots = [...all("vacuum"), ...all("lawn_mower")];
   const batteries = [
     // The home battery's charge level is energy, not maintenance.
-    ...any("sensor").filter((id) => dc(id) === "battery" && st(hass, id).attributes.unit_of_measurement === "%" && id !== o.battery_soc),
+    // Phones from the companion app report their own battery; that is not maintenance either.
+    ...any("sensor").filter((id) => dc(id) === "battery" && st(hass, id).attributes.unit_of_measurement === "%" && id !== o.battery_soc && hass.entities?.[id]?.platform !== "mobile_app"),
     ...bins.filter((id) => dc(id) === "battery"),
   ];
   const updates = any("update");
@@ -722,7 +728,10 @@ class BentoClock extends BentoCard {
     const d = new Date();
     const hr = d.getHours();
     const greet = t.greet[hr < 5 ? 0 : hr < 11 ? 1 : hr < 17 ? 2 : hr < 22 ? 3 : 0];
-    const time = d.toLocaleTimeString(locale(h), { hour: "2-digit", minute: "2-digit" });
+    // A 12-hour clock keeps AM/PM small next to the digits instead of wrapping.
+    const parts = new Intl.DateTimeFormat(locale(h), { hour: "2-digit", minute: "2-digit" }).formatToParts(d);
+    const digits = parts.filter((p) => p.type !== "dayPeriod").map((p) => p.value).join("").trim();
+    const period = parts.find((p) => p.type === "dayPeriod")?.value || "";
     const date = d.toLocaleDateString(locale(h), { weekday: "long", day: "numeric", month: "long" });
     const w = st(h, this._c.weather);
     let wx = "";
@@ -742,11 +751,12 @@ class BentoClock extends BentoCard {
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}
       .card{padding:18px 18px 16px;height:${this._c.height || "156px"};display:flex;align-items:flex-end;justify-content:space-between}
       .wx{display:flex;align-items:center;gap:10px;flex:none;padding-left:16px;margin-left:12px;border-left:1px solid ${T.line2}}
-      .time{font-size:${big ? "min(84px, 10vh, 7vw)" : "60px"};font-weight:200;line-height:1;letter-spacing:-2px;margin:2px 0 6px}
+      .time{font-size:${big ? "min(84px, 10vh, 7vw)" : "60px"};font-weight:200;line-height:1;letter-spacing:-2px;margin:2px 0 6px;white-space:nowrap}
+      .time small{font-size:.32em;font-weight:500;letter-spacing:0;margin-left:6px;color:${T.m}}
       .people{position:absolute;top:14px;right:16px;display:flex;gap:6px}
       .pp{width:28px;height:28px;border-radius:50%;border:2px solid;overflow:hidden;display:flex;align-items:center;justify-content:center;background:${T.c2};font-size:12px;font-weight:600}
       .pp img{width:100%;height:100%;object-fit:cover}
-    </style><div class="card">${people ? `<div class="people">${people}</div>` : ""}<div><div class="muted" style="font-size:13px;font-weight:500">${esc(greet)}</div><div class="time">${esc(time)}</div><div class="muted" style="font-size:13px">${esc(date)}</div></div>${wx}</div>`;
+    </style><div class="card">${people ? `<div class="people">${people}</div>` : ""}<div><div class="muted" style="font-size:13px;font-weight:500">${esc(greet)}</div><div class="time">${esc(digits)}${period ? `<small>${esc(period)}</small>` : ""}</div><div class="muted" style="font-size:13px">${esc(date)}</div></div>${wx}</div>`;
   }
 }
 
@@ -822,6 +832,13 @@ class BentoRoom extends BentoCard {
         .chip{width:30px !important;height:30px !important;border-radius:11px !important}
         .temp{font-size:22px}
         .hum{display:none}
+      }
+      @container (max-height: 124px) and (max-width: 215px) {
+        .card{padding:10px}
+        .top{gap:7px}
+        .nt{font-size:13px}
+        .temp{font-size:18px;letter-spacing:-.5px}
+        .chip{width:26px !important;height:26px !important}
       }
       @container (max-height: 84px) { .pills{display:none} }
     </style><div class="card press" data-a="nav" data-v="${esc(this._c.path)}">
@@ -1216,8 +1233,20 @@ const eventDay = (e) => {
   return s.length < 3 ? null : new Date(+s[0], +s[1] - 1, +s[2]);
 };
 class BentoWaste extends BentoCard {
+  connectedCallback() {
+    // As many bins as fit next to each other, so names and days never overlap.
+    this._ro = this._ro || new ResizeObserver(() => { const n = this._fit(); if (n !== this._n) { this._n = n; this._sig = null; this._update(); } });
+    this._ro.observe(this);
+  }
+  disconnectedCallback() { this._ro?.disconnect(); }
+  _fit() {
+    const w = this.clientWidth;
+    // "Tomorrow" needs more room than "Morgen".
+    const per = lang(this._hass) === "de" ? 58 : 72;
+    return w ? Math.max(2, Math.min(this._c?.max || 4, Math.floor((w - 32) / per))) : this._c?.max || 4;
+  }
   _watch() { return [this._c.calendar]; }
-  _extra() { return (this._ev ? this._ev.length : -1) + "|" + new Date().getDate(); }
+  _extra() { return (this._ev ? this._ev.length : -1) + "|" + new Date().getDate() + "|" + (this._n || 0); }
   _load() {
     const c = wasteCache[this._c.calendar];
     if (c && c.ev && Date.now() - c.at < 1800000) { this._ev = c.ev; return; }
@@ -1242,7 +1271,7 @@ class BentoWaste extends BentoCard {
       if (days < 0 || (days === 0 && now.getHours() >= 12)) continue;
       if (!next.has(name) || days < next.get(name)) next.set(name, days);
     }
-    const bins = [...next.entries()].sort((a, b) => a[1] - b[1]).slice(0, this._c.max || 4);
+    const bins = [...next.entries()].sort((a, b) => a[1] - b[1]).slice(0, this._n || this._fit());
     const cell = ([name, d]) => {
       const col = (BIN_COLORS.find(([re]) => re.test(name)) || [0, "#6b7280"])[1];
       const txt = d === 0 ? `<span style="font-size:14px;font-weight:600;color:${T.co}">${esc(t.today)}</span>`
@@ -1342,8 +1371,9 @@ class BentoHints extends BentoCard {
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}:host([hidden]){display:none}
       .wrap{display:flex;gap:8px;${one ? "flex-wrap:nowrap;overflow:hidden;justify-content:flex-end" : "flex-wrap:wrap"}}
       .h{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:16px;background:${T.c};border:1px solid ${T.line};box-shadow:${T.shadow};
-        font-size:13px;font-weight:600;line-height:1.2;min-width:0;${one ? "flex:0 1 auto" : "flex:1 1 260px"}}
-      .h span{overflow:hidden;text-overflow:ellipsis;${one ? "white-space:nowrap" : ""}}</style>
+        font-size:13px;font-weight:600;line-height:1.2;min-width:0;overflow:hidden;${one ? "flex:0 1 auto" : "flex:1 1 260px"}}
+      .h ha-icon{flex:none}
+      .h span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;${one ? "white-space:nowrap" : ""}}</style>
       <div class="wrap">${items.map((x) => `<div class="h press" data-a="${x.a}" data-v="${esc(x.v || "")}" style="border-color:${x.col}55">${icon(x.ic, x.col, 18)}<span>${esc(x.text)}</span></div>`).join("")}</div>`;
   }
 }
@@ -1707,6 +1737,19 @@ class BentoTabletHome extends HTMLElement {
     for (const el of this._kids || []) el.hass = h;
   }
   getCardSize() { return 12; }
+  connectedCallback() {
+    // Turning the tablet or resizing the window can need a different layout.
+    this._ro = this._ro || new ResizeObserver(() => {
+      const key = this._shape();
+      if (this._built && key !== this._shapeKey) this._build();
+    });
+    this._ro.observe(this);
+  }
+  disconnectedCallback() { this._ro?.disconnect(); }
+  _shape() {
+    const w = this.clientWidth || innerWidth;
+    return (innerHeight > innerWidth * 1.1 ? "p" : "l") + (w < 1100 ? "n" : "w");
+  }
   _mk(conf, area) {
     const el = document.createElement(conf.type.replace("custom:", ""));
     el.setConfig(conf);
@@ -1726,46 +1769,64 @@ class BentoTabletHome extends HTMLElement {
     const hasBar = floors.length >= 2 || !!c.hints;
     const dock = (c.dock || []).slice(0, 12);
     const hasBottom = !!c.flow || dock.length > 0;
+    this._shapeKey = this._shape();
+    // Upright tablets stack the energy flow above the buttons instead of beside them.
+    const portrait = this._shapeKey[0] === "p";
+    this._maxCols = portrait ? 4 : this._shapeKey[1] === "n" ? 5 : 7;
     // Without grid, solar or battery the energy part is only a short list of running devices.
     const light = !!c.flow?.light;
-    const wideDock = !c.flow || light;
+    const stacked = portrait && !!c.flow && dock.length > 0;
+    const wideDock = !c.flow || light || stacked;
     const dockCols = !wideDock ? (dock.length > 8 ? 3 : 2) : dock.length <= 4 ? Math.max(dock.length, 1) : dock.length <= 8 ? 4 : 6;
     const dockRows = Math.max(1, Math.ceil(dock.length / dockCols));
-    const bottomSize = light || !c.flow ? `minmax(${dockRows > 1 ? 150 : 96}px,${dockRows > 1 ? 23 : 15}%)` : "minmax(250px,36%)";
-    const rowSizes = showRooms
-      ? (hasBottom ? `minmax(150px,20%) 1fr ${bottomSize}` : "minmax(150px,24%) 1fr")
-      : (hasBottom ? `minmax(170px,32%)${hasBar ? " auto" : ""} 1fr` : `1fr${hasBar ? " auto" : ""}`);
-    const bottomCols = c.flow && dock.length ? (light ? "minmax(230px,0.9fr) 2.6fr" : `1.6fr ${dockCols === 3 ? "1.4fr" : "1fr"}`) : "1fr";
+    const bottomSize = stacked ? `${(light ? 120 : 270) + dockRows * 72}px`
+      : light || !c.flow ? `minmax(${dockRows > 1 ? 150 : 96}px,${dockRows > 1 ? 23 : 15}%)` : "minmax(250px,36%)";
     const sideItems = [c.media, ...(c.side || [])].filter(Boolean).slice(0, 3);
-    const topCols = ["1.5fr", c.waste ? "1fr" : "", c.agenda ? "1fr" : "", sideItems.length ? "1fr" : ""].filter(Boolean).join(" ");
+    // Upright: clock and side column on top, waste and appointments in a second row below.
+    const two = portrait && ((c.waste && c.agenda) || ((c.waste || c.agenda) && sideItems.length));
+    const topSize = two ? "minmax(290px,25%)" : "minmax(150px,20%)";
+    const rowSizes = showRooms
+      ? (hasBottom ? `${topSize} 1fr ${bottomSize}` : `${two ? topSize : "minmax(150px,24%)"} 1fr`)
+      : (hasBottom ? `minmax(170px,32%)${hasBar ? " auto" : ""} 1fr` : `1fr${hasBar ? " auto" : ""}`);
+    const bottomCols = stacked ? "minmax(0,1fr)"
+      : c.flow && dock.length ? (light ? "minmax(230px,0.9fr) minmax(0,2.6fr)" : `minmax(0,1.6fr) minmax(0,${dockCols === 3 ? "1.4fr" : "1fr"})`) : "minmax(0,1fr)";
+    let topCols = ["minmax(0,1.5fr)", c.waste ? "minmax(0,1fr)" : "", c.agenda ? "minmax(0,1fr)" : "", sideItems.length ? "minmax(0,1fr)" : ""].filter(Boolean).join(" ");
+    let topAreas = "";
+    if (two) {
+      const s2 = sideItems.length ? "s" : null;
+      topAreas = c.waste && c.agenda ? (s2 ? `"c s" "w a"` : `"c c" "w a"`) : `"c s" "${c.waste ? "w" : "a"} s"`;
+      topCols = "minmax(0,1.2fr) minmax(0,1fr)";
+    }
     this.shadowRoot.innerHTML = `<style>
       :host{display:block;position:relative;${DARK_VARS}}
       .alert{position:absolute;z-index:5;top:16px;left:50%;transform:translateX(-50%);width:min(640px,80%)}
-      .page{height:calc(100vh - var(--header-height, 56px) - 8px);min-height:560px;display:grid;gap:10px;padding:12px;
+      .page{height:calc(100vh - var(--header-height, 56px) - 8px);min-height:560px;display:grid;gap:10px;padding:12px;grid-template-columns:minmax(0,1fr);
         grid-template-rows:${rowSizes}}
-      .top{display:grid;gap:10px;grid-template-columns:${topCols};min-height:0}
+      .top{display:grid;gap:10px;grid-template-columns:${topCols};${topAreas ? `grid-template-areas:${topAreas};grid-template-rows:minmax(0,1fr) minmax(0,1fr);` : ""}min-height:0}
       .side{display:flex;flex-direction:column;gap:8px;min-height:0}
       .side>*{flex:1;min-height:0}
-      .mid{display:flex;flex-direction:column;gap:8px;min-height:0}
-      .bar{display:flex;align-items:center;gap:10px;min-height:0}
+      .mid{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+      .bar{display:flex;align-items:center;gap:10px;min-height:0;min-width:0}
       .bar[hidden]{display:none}
       .tabs{display:flex;gap:6px;flex:none}
       .tab{padding:7px 14px;border-radius:14px;font:600 13px Inter,Roboto,"Segoe UI",Arial,sans-serif;color:${T.m};background:${T.c};border:1px solid ${T.line};cursor:pointer}
       .tab.on{background:${T.sky};color:#0b0f14;border-color:transparent}
       .bar bento-hints{flex:1;min-width:0}
       .rooms{display:grid;gap:10px;flex:1;min-height:0}
-      .bottom{display:grid;gap:10px;grid-template-columns:${bottomCols};min-height:0}
+      .bottom{display:grid;gap:10px;grid-template-columns:${bottomCols};${stacked ? `grid-template-rows:minmax(0,1fr) ${dockRows * 64 + (dockRows - 1) * 8}px;` : ""}min-height:0}
       .dock{display:grid;gap:8px;grid-template-columns:repeat(${dockCols},minmax(0,1fr));align-content:stretch;min-height:0}
       .top>*,.rooms>*,.bottom>*{min-height:0}
     </style><div class="page"><div class="top"></div>${showRooms || hasBar ? `<div class="mid">${hasBar ? `<div class="bar"></div>` : ""}${showRooms ? `<div class="rooms"></div>` : ""}</div>` : ""}${hasBottom ? `<div class="bottom"></div>` : ""}</div>`;
     const R = this.shadowRoot;
     const top = R.querySelector(".top");
-    top.append(this._mk({ type: "bento-clock", weather: c.weather, persons: c.persons, height: "100%", size: "large" }));
-    if (c.waste) top.append(this._mk({ type: "bento-waste", calendar: c.waste, height: "100%" }));
-    if (c.agenda) top.append(this._mk({ ...c.agenda, height: "100%", max: 3 }));
+    const ar = (k) => (two ? k : "");
+    top.append(this._mk({ type: "bento-clock", weather: c.weather, persons: c.persons, height: "100%", size: "large" }, ar("c")));
+    if (c.waste) top.append(this._mk({ type: "bento-waste", calendar: c.waste, height: "100%" }, ar("w")));
+    if (c.agenda) top.append(this._mk({ ...c.agenda, height: "100%", max: two ? 2 : 3 }, ar("a")));
     if (sideItems.length) {
       const side = document.createElement("div");
       side.className = "side";
+      if (two) side.style.gridArea = "s";
       sideItems.forEach((s) => side.append(this._mk({ ...s, height: "100%", max: 1 })));
       top.append(side);
     }
@@ -1828,7 +1889,8 @@ class BentoTabletHome extends HTMLElement {
     for (const el of this._roomKids || []) { el.remove(); this._kids = this._kids.filter((k) => k !== el); }
     this._roomKids = [];
     // As few rows as possible so every tile stays tall enough for its name and heat sources.
-    const rows = rooms.length <= 5 ? 1 : rooms.length <= 14 ? 2 : 3;
+    // A narrow or upright screen gets fewer columns and more rows instead.
+    const rows = Math.max(rooms.length <= 5 ? 1 : rooms.length <= 14 ? 2 : 3, Math.ceil(rooms.length / (this._maxCols || 7)));
     const cols = Math.max(2, Math.ceil(rooms.length / rows));
     box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
     box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;

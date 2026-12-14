@@ -13,6 +13,7 @@ from homeassistant.helpers.event import async_call_later, async_track_time_chang
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_BATTERY_SOC,
     CONF_NOTIFY_EVENTS,
     CONF_NOTIFY_TARGETS,
     CONF_WASTE_CALENDAR,
@@ -41,8 +42,8 @@ TEXT = {
         "waste_title": "Müll",
         "waste": "Morgen: {what} rausstellen",
         "window_title": "Fenster offen",
-        "window": "{window} ist seit {minutes} Minuten offen, die Heizung in {room} läuft.",
-        "window_noroom": "{window} ist seit {minutes} Minuten offen, die Heizung läuft.",
+        "window": "{window} ist seit {minutes} Minuten offen, die Heizung in {room} ist an.",
+        "window_noroom": "{window} ist seit {minutes} Minuten offen, die Heizung ist an.",
         "alarm_title": "Alarm",
         "alarm": "{name} hat ausgelöst",
         "battery_title": "Batterien",
@@ -93,6 +94,7 @@ class Notifier:
         self._unsubs: list[CALLBACK_TYPE] = []
         self._window_timers: dict[str, CALLBACK_TYPE] = {}
         self._reported_batteries: set[str] = set()
+        self.home_battery: str | None = options.get(CONF_BATTERY_SOC)
 
     @property
     def text(self) -> dict[str, str]:
@@ -182,8 +184,13 @@ class Notifier:
     # ---- batteries -----------------------------------------------------------------
     async def _battery_check(self, _now: datetime) -> None:
         low = []
+        ent_reg = er.async_get(self.hass)
         for state in self.hass.states.async_all("sensor"):
-            if state.attributes.get(ATTR_DEVICE_CLASS) != "battery":
+            if state.attributes.get(ATTR_DEVICE_CLASS) != "battery" or state.entity_id == self.home_battery:
+                continue
+            entry = ent_reg.async_get(state.entity_id)
+            # Phones report their own battery; the home battery is energy, not maintenance.
+            if entry is not None and entry.platform == "mobile_app":
                 continue
             try:
                 value = float(state.state)

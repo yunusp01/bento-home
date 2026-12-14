@@ -70,7 +70,7 @@ Bento Home prefills everything it finds. Every field may stay empty.
    - **Window open while the heating in the same room is on** for longer than the set minutes (default 15).
    - **Smoke, CO, gas, water or heat detector** goes off – immediately.
    - **Batteries** newly below 20 %, once a day at 10:00.
-7. **Start page.** Choose separately for phone and tablet what the start page shows. On the tablet, the remaining tiles share the screen.
+7. **Start page.** Choose separately for phone and tablet what the start page shows. On the tablet, the remaining tiles share the screen. Upright and small tablets get their own arrangement (more room rows, buttons below the energy flow) and rearrange instantly when turned.
 8. **Names.** What the dashboards are called in the sidebar.
 
 Change anything later under **Bento Home Dashboard → Configure**, which opens a menu with one entry per step.
