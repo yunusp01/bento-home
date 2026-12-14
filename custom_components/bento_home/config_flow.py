@@ -27,6 +27,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
     TextSelector,
+    TimeSelector,
 )
 
 from .const import (
@@ -58,7 +59,20 @@ from .const import (
     CONF_KIOSK_USERS,
     CONF_MODULES,
     CONF_POWER,
+    CONF_FEED_IN_ENTITY,
+    CONF_FEED_IN_FIXED,
+    CONF_NOTIFY_EVENTS,
+    CONF_NOTIFY_TARGETS,
+    CONF_PRICE_ENTITY,
+    CONF_PRICE_FIXED,
     CONF_QUICK,
+    CONF_THEME,
+    CONF_WASTE_TIME,
+    CONF_WINDOW_MINUTES,
+    DEFAULT_WASTE_TIME,
+    DEFAULT_WINDOW_MINUTES,
+    NOTIFY_EVENTS,
+    THEMES,
     CONF_ROOM_AREAS,
     CONF_SOLAR_POWER,
     CONF_WASTE_CALENDAR,
@@ -102,6 +116,7 @@ STEP_EXTRAS = "extras"
 STEP_LAYOUT = "layout"
 STEP_ROOMS = "rooms"
 STEP_NAMES = "names"
+STEP_NOTIFY = "notifications"
 HOME_KEYS = {MODE_PHONE: CONF_HOME_PHONE, MODE_TABLET: CONF_HOME_TABLET}
 
 
@@ -136,6 +151,9 @@ def _general_schema() -> vol.Schema:
             vol.Required(CONF_DASHBOARDS): _multi_select(list(DASHBOARD_MODES), CONF_DASHBOARDS),
             vol.Required(CONF_MODULES): _multi_select(list(MODULES), CONF_MODULES),
             vol.Optional(CONF_WEATHER): _entities("weather", multiple=False),
+            vol.Required(CONF_THEME, default="auto"): SelectSelector(
+                SelectSelectorConfig(options=list(THEMES), mode=SelectSelectorMode.LIST, translation_key=CONF_THEME)
+            ),
         }
     )
 
@@ -154,6 +172,14 @@ def _energy_schema() -> vol.Schema:
             vol.Optional(CONF_CONSUMERS): _power(multiple=True),
             vol.Required(CONF_CONSUMER_THRESHOLD, default=DEFAULT_CONSUMER_THRESHOLD): NumberSelector(
                 NumberSelectorConfig(min=1, max=2000, step=1, unit_of_measurement="W", mode=NumberSelectorMode.BOX)
+            ),
+            vol.Optional(CONF_PRICE_ENTITY): _entities(["sensor", "input_number", "number"], multiple=False),
+            vol.Optional(CONF_PRICE_FIXED): NumberSelector(
+                NumberSelectorConfig(min=0, max=5, step=0.001, unit_of_measurement="€/kWh", mode=NumberSelectorMode.BOX)
+            ),
+            vol.Optional(CONF_FEED_IN_ENTITY): _entities(["sensor", "input_number", "number"], multiple=False),
+            vol.Optional(CONF_FEED_IN_FIXED): NumberSelector(
+                NumberSelectorConfig(min=0, max=5, step=0.001, unit_of_measurement="€/kWh", mode=NumberSelectorMode.BOX)
             ),
         }
     )
@@ -208,6 +234,28 @@ def _extras_schema(modules: list[str], dashboards: list[str], users: list[Select
     return vol.Schema(fields)
 
 
+def _notify_targets(hass: HomeAssistant) -> list[SelectOptionDict]:
+    """Phones and other notify services, without the generic group ones."""
+    services = sorted(hass.services.async_services().get("notify", {}))
+    skip = {"notify", "persistent_notification", "send_message"}
+    return [SelectOptionDict(value=name, label=name.replace("mobile_app_", "").replace("_", " ")) for name in services if name not in skip]
+
+
+def _notify_schema(hass: HomeAssistant) -> vol.Schema:
+    targets = _notify_targets(hass)
+    fields: dict[Any, Any] = {}
+    if targets:
+        fields[vol.Optional(CONF_NOTIFY_TARGETS)] = SelectSelector(
+            SelectSelectorConfig(options=targets, multiple=True, mode=SelectSelectorMode.LIST)
+        )
+    fields[vol.Optional(CONF_NOTIFY_EVENTS)] = _multi_select(list(NOTIFY_EVENTS), CONF_NOTIFY_EVENTS)
+    fields[vol.Optional(CONF_WASTE_TIME, default=DEFAULT_WASTE_TIME)] = TimeSelector()
+    fields[vol.Optional(CONF_WINDOW_MINUTES, default=DEFAULT_WINDOW_MINUTES)] = NumberSelector(
+        NumberSelectorConfig(min=1, max=180, step=1, unit_of_measurement="min", mode=NumberSelectorMode.BOX)
+    )
+    return vol.Schema(fields)
+
+
 def _rooms_schema() -> vol.Schema:
     return vol.Schema({vol.Optional(CONF_ROOM_AREAS): AreaSelector(AreaSelectorConfig(multiple=True))})
 
@@ -254,6 +302,8 @@ async def async_suggestions(hass: HomeAssistant) -> dict[str, Any]:
         CONF_MODULES: list(MODULES),
         CONF_CONSUMER_THRESHOLD: DEFAULT_CONSUMER_THRESHOLD,
         CONF_ROOM_AREAS: detect_room_areas(hass),
+        CONF_THEME: "auto",
+        CONF_NOTIFY_EVENTS: list(NOTIFY_EVENTS),
     }
     if weather := detect_weather(hass):
         values[CONF_WEATHER] = weather
@@ -293,6 +343,7 @@ class BentoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
     """Setup wizard: dashboards, energy, appliances, extras."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         """Start with empty answers."""
@@ -362,10 +413,20 @@ class BentoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
         )
         if user_input is not None or not schema.schema:
             self._options.update(_clean(user_input or {}))
-            return await self.async_step_layout()
+            return await self.async_step_notifications()
         return self.async_show_form(
             step_id=STEP_EXTRAS,
             data_schema=self.add_suggested_values_to_schema(schema, self._suggested),
+        )
+
+    async def async_step_notifications(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Which phones get which messages."""
+        if user_input is not None:
+            self._options.update(_clean(user_input))
+            return await self.async_step_layout()
+        return self.async_show_form(
+            step_id=STEP_NOTIFY,
+            data_schema=self.add_suggested_values_to_schema(_notify_schema(self.hass), self._suggested),
         )
 
     async def async_step_layout(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -432,6 +493,7 @@ class BentoHomeOptionsFlow(OptionsFlow):
         if MOD_APPLIANCES in modules:
             menu.append(STEP_APPLIANCES)
         menu.append(STEP_EXTRAS)
+        menu.append(STEP_NOTIFY)
         menu.append(STEP_LAYOUT)
         menu.append(STEP_NAMES)
         return self.async_show_menu(step_id="init", menu_options=menu)
@@ -501,6 +563,16 @@ class BentoHomeOptionsFlow(OptionsFlow):
         return self.async_show_form(
             step_id=STEP_ROOMS,
             data_schema=self.add_suggested_values_to_schema(_rooms_schema(), values),
+        )
+
+    async def async_step_notifications(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Which phones get which messages."""
+        schema = _notify_schema(self.hass)
+        if user_input is not None:
+            return self._save(user_input, [str(k) for k in schema.schema])
+        return self.async_show_form(
+            step_id=STEP_NOTIFY,
+            data_schema=self.add_suggested_values_to_schema(schema, self._values),
         )
 
     async def async_step_names(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

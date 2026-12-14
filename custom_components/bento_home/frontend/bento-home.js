@@ -6,32 +6,54 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.4.2";
+const VERSION = "0.5.0";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */
 
-const T = {
-  t: "#f2f5f9", m: "#8a93a3", d: "#566070", c: "#10141b", c2: "#1a2029",
-  lime: "#c8f560", am: "#ffb84d", co: "#ff7a6b", sky: "#5cc8ff", vi: "#a98bff", mint: "#4be3b0",
+const PALETTES = {
+  dark: {
+    t: "#f2f5f9", m: "#8a93a3", d: "#566070", c: "#10141b", c2: "#1a2029",
+    lime: "#c8f560", am: "#ffb84d", co: "#ff7a6b", sky: "#5cc8ff", vi: "#a98bff", mint: "#4be3b0",
+    line: "rgba(255,255,255,.05)", line2: "rgba(255,255,255,.08)", line3: "rgba(255,255,255,.06)", hover: "rgba(255,255,255,.05)",
+    track: "#232a35", ring: "#262d38", off: "#2a313c", bg: "#0b1220", shadow: "none", scheme: "dark",
+    cardBg: "linear-gradient(135deg, rgba(200,245,96,.08), rgba(92,200,255,.05) 55%, #10141b)",
+    viewBg: "radial-gradient(1100px 700px at 10% -8%, rgba(56,110,190,.55), transparent 60%), " +
+      "radial-gradient(900px 650px at 108% 108%, rgba(120,60,170,.45), transparent 58%), " +
+      "linear-gradient(160deg,#0b1220 0%,#0e1626 50%,#0a0f1a 100%)",
+  },
+  light: {
+    t: "#17202b", m: "#5d6878", d: "#9aa3b0", c: "#ffffff", c2: "#eef1f5",
+    lime: "#7cb518", am: "#e08a00", co: "#e5533f", sky: "#1e93d6", vi: "#7d5ce0", mint: "#13a57a",
+    line: "rgba(16,24,40,.07)", line2: "rgba(16,24,40,.10)", line3: "rgba(16,24,40,.08)", hover: "rgba(16,24,40,.04)",
+    track: "#dde2e9", ring: "#d3d9e1", off: "#c9cfd8", bg: "#eef1f6", shadow: "0 1px 3px rgba(16,24,40,.06)", scheme: "light",
+    cardBg: "linear-gradient(135deg, rgba(124,181,24,.08), rgba(30,147,214,.05) 55%, #ffffff)",
+    viewBg: "radial-gradient(1100px 700px at 10% -8%, rgba(120,170,235,.35), transparent 60%), " +
+      "radial-gradient(900px 650px at 108% 108%, rgba(180,140,230,.25), transparent 58%), " +
+      "linear-gradient(160deg,#f3f5f9 0%,#edf1f6 50%,#f6f7fb 100%)",
+  },
 };
-const CARD_BG = "linear-gradient(135deg, rgba(200,245,96,.08), rgba(92,200,255,.05) 55%, #10141b)";
-const VIEW_BG =
-  "radial-gradient(1100px 700px at 10% -8%, rgba(56,110,190,.55), transparent 60%), " +
-  "radial-gradient(900px 650px at 108% 108%, rgba(120,60,170,.45), transparent 58%), " +
-  "linear-gradient(160deg,#0b1220 0%,#0e1626 50%,#0a0f1a 100%)";
-// Dark variables for Home Assistant's own cards placed inside Bento cards.
-const DARK_VARS = `
+// The active palette. Everything below reads it when it renders, so switching is one call.
+const T = { ...PALETTES.dark };
+let THEME = "dark";
+let CARD_BG, VIEW_BG, DARK_VARS, BASE_CSS;
+function applyTheme(name) {
+  THEME = name === "light" ? "light" : "dark";
+  Object.assign(T, PALETTES[THEME]);
+  CARD_BG = T.cardBg;
+  VIEW_BG = T.viewBg;
+  // Variables for Home Assistant's own cards placed inside Bento cards.
+  DARK_VARS = `
   --ha-card-background:${T.c};--card-background-color:${T.c};--primary-text-color:${T.t};
-  --secondary-text-color:${T.m};--disabled-text-color:${T.d};--divider-color:rgba(255,255,255,.08);
-  --ha-card-border-radius:22px;--ha-card-border-color:rgba(255,255,255,.05);--ha-card-border-width:1px;
-  --ha-card-box-shadow:none;--primary-background-color:#0b1220;--secondary-background-color:${T.c2};
+  --secondary-text-color:${T.m};--disabled-text-color:${T.d};--divider-color:${T.line2};
+  --ha-card-border-radius:22px;--ha-card-border-color:${T.line};--ha-card-border-width:1px;
+  --ha-card-box-shadow:none;--primary-background-color:${T.bg};--secondary-background-color:${T.c2};
   --state-icon-color:${T.m};--paper-item-icon-color:${T.m};--mdc-theme-surface:${T.c2};
-  --input-fill-color:${T.c2};--sidebar-background-color:${T.c};color-scheme:dark;`;
-const BASE_CSS = `
+  --input-fill-color:${T.c2};--sidebar-background-color:${T.c};color-scheme:${T.scheme};`;
+  BASE_CSS = `
   :host{display:block;font-family:Inter,Roboto,"Segoe UI",Arial,sans-serif;color:${T.t};-webkit-tap-highlight-color:transparent}
   *{box-sizing:border-box}
-  .card{position:relative;border-radius:26px;background:${CARD_BG};border:1px solid rgba(255,255,255,.05);overflow:hidden;height:100%}
+  .card{position:relative;border-radius:26px;background:${CARD_BG};border:1px solid ${T.line};box-shadow:${T.shadow};overflow:hidden;height:100%}
   .press{cursor:pointer;transition:transform .12s ease}
   .press:active{transform:scale(.98)}
   .chip{display:flex;align-items:center;justify-content:center;flex:none}
@@ -40,6 +62,14 @@ const BASE_CSS = `
   ha-icon{display:flex}
   @keyframes bflow{to{stroke-dashoffset:-13}}
   @keyframes bpulse{0%,100%{opacity:1}50%{opacity:.45}}`;
+}
+// "auto" follows Home Assistant's dark mode (which itself follows the device by default).
+const wantedTheme = (hass, cfg) => {
+  const choice = cfg?.options?.theme || "auto";
+  if (choice === "light" || choice === "dark") return choice;
+  return hass?.themes?.darkMode === false ? "light" : "dark";
+};
+applyTheme("dark");
 
 /* ------------------------------------------------------------------ language */
 
@@ -72,6 +102,14 @@ const L = {
     repairs: "Reparaturhinweise", all_good: "Alles in Ordnung", water: "Wasser", gas: "Gas", doorbell: "Es klingelt",
     no_events: "Keine Termine", allday: "Ganztägig", locks_doors: "Schlösser & Tore", n_batt: "Batt.", n_upd: "Upd.",
     alert: "Achtung", triggered: "ausgelöst", n_cams: "Kameras", install: "Installieren",
+    cost_today: "Stromkosten heute", comp_today: "Vergütung heute", price_now: "Strompreis jetzt",
+    price_low: "günstig", price_mid: "normal", price_high: "teuer", forecast: "Sonne noch erwartet",
+    sunniest: "am stärksten", forecast_total: "heute gesamt", all_floors: "Alle", other_floor: "Ohne Etage",
+    h_waste: "Morgen: {what} rausstellen", h_window: "{room}: Fenster offen, Heizung läuft",
+    h_battery: "{n} Batterien fast leer", h_battery1: "Batterie fast leer: {name}", h_finished: "{name} ist fertig",
+    h_surplus: "{w} Überschuss – guter Moment für {what}", h_surplus_plain: "Gerade {w} Solar-Überschuss",
+    h_sun: "Sonne heute {from}–{to} am stärksten – gut für {what}", h_cheap: "Strom gerade günstig ({p}/kWh)",
+    h_expensive: "Strom gerade teuer ({p}/kWh)", for_app: { washer: "die Waschmaschine", dryer: "den Trockner", dishwasher: "die Spülmaschine" },
   },
   en: {
     greet: ["Good night", "Good morning", "Good afternoon", "Good evening"],
@@ -101,6 +139,14 @@ const L = {
     repairs: "Repairs", all_good: "All good", water: "Water", gas: "Gas", doorbell: "Someone is at the door",
     no_events: "No appointments", allday: "All day", locks_doors: "Locks & gates", n_batt: "batt.", n_upd: "upd.",
     alert: "Alert", triggered: "triggered", n_cams: "cameras", install: "Install",
+    cost_today: "Electricity cost today", comp_today: "Feed-in today", price_now: "Price now",
+    price_low: "cheap", price_mid: "normal", price_high: "expensive", forecast: "Sun still expected",
+    sunniest: "strongest", forecast_total: "total today", all_floors: "All", other_floor: "No floor",
+    h_waste: "Tomorrow: put out {what}", h_window: "{room}: window open, heating on",
+    h_battery: "{n} batteries almost empty", h_battery1: "Battery almost empty: {name}", h_finished: "{name} is done",
+    h_surplus: "{w} surplus – a good moment for {what}", h_surplus_plain: "{w} of solar surplus right now",
+    h_sun: "Strongest sun today {from}–{to} – good for {what}", h_cheap: "Electricity is cheap now ({p}/kWh)",
+    h_expensive: "Electricity is expensive now ({p}/kWh)", for_app: { washer: "the washing machine", dryer: "the dryer", dishwasher: "the dish washer" },
   },
 };
 const WEATHER = {
@@ -278,10 +324,154 @@ const loadEnergyToday = (hass) => {
     if (totals.gridIn !== null || totals.solar !== null) {
       totals.home = (totals.gridIn || 0) + (totals.solar || 0) + (totals.batOut || 0) - (totals.gridOut || 0) - (totals.batIn || 0);
     } else totals.home = null;
-    return (energyCache.data = { prefs, ids, today, totals });
+    const [costs, forecast] = await Promise.all([
+      loadCosts(hass, prefs, ids, totals).catch(() => null),
+      loadForecast(hass, prefs).catch(() => null),
+    ]);
+    return (energyCache.data = { prefs, ids, today, totals, costs, forecast });
   })();
   return energyCache.promise;
 };
+
+/* Money: from the energy settings first, Bento's own price fields only when those are empty. */
+const currency = (hass) => hass?.config?.currency || "EUR";
+const fmtMoney = (hass, v) => (v === null || v === undefined ? "–"
+  : Number(v).toLocaleString(locale(hass), { style: "currency", currency: currency(hass), minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+const fmtPrice = (hass, v) => {
+  if (v === null || v === undefined || isNaN(v)) return "–";
+  if (currency(hass) === "EUR") return Number(v * 100).toLocaleString(locale(hass), { maximumFractionDigits: 1 }) + " ct";
+  return Number(v).toLocaleString(locale(hass), { style: "currency", currency: currency(hass), maximumFractionDigits: 3 });
+};
+const todayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const statChange = async (hass, id) => {
+  try {
+    const r = await hass.callWS({ type: "recorder/statistic_during_period", statistic_id: id, calendar: { period: "day" }, types: ["change"] });
+    return r && typeof r.change === "number" ? r.change : null;
+  } catch (e) { return null; }
+};
+const PRICE_AVG_ATTRS = ["avg_price", "average", "average_price", "price_average", "mean", "mean_price", "today_avg", "avg"];
+// Today's hourly energy multiplied by the price of that hour; a missing price history falls back to the current price.
+async function priced(hass, energyIds, entity, fixed, kwh) {
+  if (!entity) return fixed !== null && fixed !== undefined ? kwh * Number(fixed) : null;
+  const now = num(hass, entity);
+  let r = null;
+  try {
+    r = await hass.callWS({ type: "recorder/statistics_during_period", start_time: todayStart().toISOString(),
+      statistic_ids: [...energyIds, entity], period: "hour", types: ["change", "mean"], units: { energy: "kWh" } });
+  } catch (e) { r = null; }
+  const prices = new Map(((r && r[entity]) || []).map((x) => [Number(new Date(x.start)), x.mean]));
+  if (!prices.size) return now !== null ? kwh * now : null;
+  let total = 0;
+  for (const id of energyIds) {
+    for (const x of (r && r[id]) || []) {
+      const p = prices.get(Number(new Date(x.start)));
+      total += (x.change || 0) * (typeof p === "number" ? p : now || 0);
+    }
+  }
+  return total;
+}
+async function priceMean(hass, entity) {
+  const s = st(hass, entity);
+  if (!s) return null;
+  for (const k of PRICE_AVG_ATTRS) if (typeof s.attributes[k] === "number") return s.attributes[k];
+  for (const k of ["today", "raw_today", "prices_today"]) {
+    const list = s.attributes[k];
+    if (Array.isArray(list) && list.length) {
+      const vals = list.map((x) => (typeof x === "number" ? x : Number(x?.value ?? x?.price ?? x?.total))).filter((x) => !isNaN(x));
+      if (vals.length) return vals.reduce((a, b) => a + b, 0) / vals.length;
+    }
+  }
+  try {
+    const r = await hass.callWS({ type: "recorder/statistics_during_period", start_time: todayStart().toISOString(), statistic_ids: [entity], period: "hour", types: ["mean"] });
+    const vals = ((r && r[entity]) || []).map((x) => x.mean).filter((x) => typeof x === "number");
+    return vals.length >= 3 ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+  } catch (e) { return null; }
+}
+async function loadCosts(hass, prefs, ids, totals) {
+  const o = cfgCache?.options || {};
+  const imp = [], exp = [];
+  for (const s of prefs?.energy_sources || []) {
+    if (s.type !== "grid") continue;
+    if (s.stat_energy_from) imp.push({ stat: s.stat_energy_from, cost: s.stat_cost, ent: s.entity_energy_price, num: s.number_energy_price });
+    if (s.stat_energy_to) exp.push({ stat: s.stat_energy_to, cost: s.stat_compensation, ent: s.entity_energy_price_export, num: s.number_energy_price_export });
+    for (const f of s.flow_from || []) imp.push({ stat: f.stat_energy_from, cost: f.stat_cost, ent: f.entity_energy_price, num: f.number_energy_price });
+    for (const f of s.flow_to || []) exp.push({ stat: f.stat_energy_to, cost: f.stat_compensation, ent: f.entity_energy_price, num: f.number_energy_price });
+  }
+  let info = null;
+  if (imp.length || exp.length) { try { info = await hass.callWS({ type: "energy/info" }); } catch (e) { info = null; } }
+  const sensors = info?.cost_sensors || {};
+  const sumOf = async (list) => {
+    let total = null;
+    for (const x of list) {
+      const id = x.cost || sensors[x.stat];
+      if (!id) continue;
+      const v = await statChange(hass, id);
+      if (v !== null) total = (total || 0) + v;
+    }
+    return total;
+  };
+  let cost = await sumOf(imp);
+  let comp = await sumOf(exp);
+  const has = (v) => v !== null && v !== undefined && v !== "";
+  const priceEntity = imp.find((x) => x.ent)?.ent || o.price_entity || null;
+  const priceFixed = imp.find((x) => has(x.num))?.num ?? (has(o.price_fixed) ? o.price_fixed : null);
+  if (cost === null && (o.price_entity || has(o.price_fixed)) && totals.gridIn !== null) {
+    cost = await priced(hass, ids.gridIn, o.price_entity, o.price_fixed, totals.gridIn);
+  }
+  if (comp === null && (o.feed_in_entity || has(o.feed_in_fixed)) && totals.gridOut) {
+    comp = await priced(hass, ids.gridOut, o.feed_in_entity, o.feed_in_fixed, totals.gridOut);
+  }
+  const price = priceEntity ? num(hass, priceEntity) : priceFixed !== null ? Number(priceFixed) : null;
+  const mean = priceEntity ? await priceMean(hass, priceEntity) : null;
+  if (cost === null && comp === null && price === null) return null;
+  return { cost, comp, price, mean, priceEntity, avg: cost !== null && totals.gridIn > 0.05 ? cost / totals.gridIn : null };
+}
+// Dynamic tariffs only: how the price right now compares with today's average.
+const priceLevel = (c) => {
+  if (!c || !c.priceEntity || c.price === null || !c.mean) return null;
+  if (c.price <= c.mean * 0.9) return "low";
+  if (c.price >= c.mean * 1.1) return "high";
+  return "mid";
+};
+
+/* Solar forecast from the energy settings (Forecast.Solar, Solcast, ...). */
+async function loadForecast(hass, prefs) {
+  if (!(prefs?.energy_sources || []).some((s) => s.type === "solar" && (s.config_entry_solar_forecast || []).length)) return null;
+  const r = await hass.callWS({ type: "energy/solar_forecast" });
+  const hours = new Map();
+  for (const e of Object.values(r || {})) {
+    for (const [k, v] of Object.entries(e?.wh_hours || {})) {
+      const ms = Number(new Date(k));
+      hours.set(ms, (hours.get(ms) || 0) + Number(v || 0));
+    }
+  }
+  return forecastSummary(hours, Date.now());
+}
+function forecastSummary(hours, now) {
+  const start = new Date(now); start.setHours(0, 0, 0, 0);
+  const end = Number(start) + 86400000;
+  const today = [...hours.entries()].filter(([ms]) => ms >= Number(start) && ms < end).sort((a, b) => a[0] - b[0]);
+  if (!today.length) return null;
+  let remaining = 0, total = 0;
+  for (const [ms, wh] of today) {
+    total += wh;
+    if (ms >= now) remaining += wh;
+    else if (ms + 3600000 > now) remaining += wh * (1 - (now - ms) / 3600000);
+  }
+  // The sunniest stretch: around the peak, every hour with at least 70 % of it.
+  const max = Math.max(...today.map((x) => x[1]));
+  let best = null;
+  if (max > 0) {
+    const i = today.findIndex((x) => x[1] === max);
+    let a = i, b = i;
+    while (a > 0 && today[a - 1][1] >= max * 0.7) a--;
+    while (b < today.length - 1 && today[b + 1][1] >= max * 0.7) b++;
+    const from = Math.max(today[a][0], now), to = today[b][0] + 3600000;
+    if (to > now + 1800000) best = { from, to };
+  }
+  return { remaining: remaining / 1000, total: total / 1000, best };
+}
+const fmtHour = (hass, ms) => new Date(ms).toLocaleTimeString(locale(hass), { hour: "2-digit", minute: "2-digit" });
 
 /* ------------------------------------------------------------------ model: rooms and entities */
 
@@ -322,7 +512,7 @@ function buildModel(hass, cfg) {
     const co2 = sensors.find((id) => dc(id) === "carbon_dioxide") || null;
     const others = ids.filter((id) => ["switch", "fan", "media_player", "vacuum", "lock", "humidifier", "water_heater", "valve", "lawn_mower", "input_boolean", "siren"].includes(dom(id)));
     return {
-      id: a.area_id, name: a.name, icon: areaIcon(a),
+      id: a.area_id, name: a.name, icon: areaIcon(a), floor: a.floor_id || null,
       temp: pick("temperature") || null, hum: pick("humidity") || null, co2,
       climates, lights, windows, covers, others,
       appliances: apps.filter((ap) => areaOf(hass, ap.power) === a.area_id),
@@ -364,7 +554,14 @@ function buildModel(hass, cfg) {
     }
     if (hit) garageContacts[cid] = hit;
   }
+  // Floors that really hold rooms, in Home Assistant's order; one floor or none means no grouping.
+  const usedFloors = [...new Set(rooms.map((r) => r.floor))];
+  const floorList = usedFloors.length >= 2
+    ? usedFloors.map((id) => ({ id, name: id ? (hass.floors?.[id]?.name || id) : null, i: id ? floorIndex.get(id) ?? 500 : 999 }))
+      .sort((a, b) => a.i - b.i).map(({ id, name }) => ({ id, name }))
+    : [];
   return {
+    floorList,
     rooms, garages, locks, covers, allOff, consumers, appliances: apps, options: o, modules: new Set(o.modules || []),
     safety, openings, alarms, cameras, persons, players, robots, batteries, updates, calendars, roomOf, garageContacts,
   };
@@ -389,7 +586,7 @@ function dialog({ title, text, cards, confirm, hass, timeout, wide }) {
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>
       .bg{position:fixed;inset:0;z-index:9000;background:rgba(3,6,12,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:Inter,Roboto,Arial,sans-serif}
-      .box{${DARK_VARS}width:min(${wide ? 860 : 460}px,100%);max-height:86vh;overflow:auto;background:${T.c};border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:20px;color:${T.t};box-shadow:0 20px 60px rgba(0,0,0,.5)}
+      .box{${DARK_VARS}width:min(${wide ? 860 : 460}px,100%);max-height:86vh;overflow:auto;background:${T.c};border:1px solid ${T.line2};border-radius:26px;padding:20px;color:${T.t};box-shadow:0 20px 60px rgba(0,0,0,.5)}
       h2{margin:0 0 12px;font-size:18px;font-weight:600}
       p{margin:0 0 12px;color:${T.m};font-size:14px;line-height:1.45}
       .cards{display:flex;flex-direction:column;gap:8px}
@@ -538,11 +735,11 @@ class BentoClock extends BentoCard {
       const name = p.attributes.friendly_name || p.entity_id;
       const pic = p.attributes.entity_picture;
       const inner = pic ? `<img src="${esc(h.hassUrl ? h.hassUrl(pic) : pic)}" alt="">` : esc(name.trim().slice(0, 1).toUpperCase());
-      return `<div class="pp press" data-a="info" data-v="${esc(p.entity_id)}" title="${esc(name)}" style="border-color:${home ? T.mint : "#2a313c"};opacity:${home ? 1 : 0.45}">${inner}</div>`;
+      return `<div class="pp press" data-a="info" data-v="${esc(p.entity_id)}" title="${esc(name)}" style="border-color:${home ? T.mint : T.off};opacity:${home ? 1 : 0.45}">${inner}</div>`;
     }).join("");
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}
       .card{padding:18px 18px 16px;height:${this._c.height || "156px"};display:flex;align-items:flex-end;justify-content:space-between}
-      .wx{display:flex;align-items:center;gap:10px;flex:none;padding-left:16px;margin-left:12px;border-left:1px solid rgba(255,255,255,.08)}
+      .wx{display:flex;align-items:center;gap:10px;flex:none;padding-left:16px;margin-left:12px;border-left:1px solid ${T.line2}}
       .time{font-size:${big ? "min(84px, 10vh, 7vw)" : "60px"};font-weight:200;line-height:1;letter-spacing:-2px;margin:2px 0 6px}
       .people{position:absolute;top:14px;right:16px;display:flex;gap:6px}
       .pp{width:28px;height:28px;border-radius:50%;border:2px solid;overflow:hidden;display:flex;align-items:center;justify-content:center;background:${T.c2};font-size:12px;font-weight:600}
@@ -723,7 +920,7 @@ class BentoTile extends BentoCard {
     const lab = `<div style="min-width:0"><div style="font-size:${c.big ? 17 : 14}px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(name)}</div>${sub ? `<div style="font-size:11px;color:${on ? "rgba(0,0,0,.62)" : T.m}">${esc(sub)}</div>` : ""}</div>`;
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}
       .card{border-radius:22px;height:${c.vertical ? c.height || "98px" : c.height || "66px"};padding:0 12px;display:flex;align-items:center;gap:12px;color:${on ? dk : T.t};
-        background:${on ? col : T.c};border-color:${on ? "transparent" : "rgba(255,255,255,.05)"};
+        background:${on ? col : T.c};border-color:${on ? "transparent" : T.line};
         ${c.vertical ? "flex-direction:column;justify-content:center;gap:8px;text-align:center" : ""}}
     </style><div class="card press" data-a="tap">${box}${lab}</div>`;
   }
@@ -871,15 +1068,15 @@ class BentoFlow extends BentoCard {
     const hasFlow = grid !== null || hasPv || hasBat;
     const wide = (this._w || this.clientWidth || 0) > 640 && this._c.layout !== "narrow";
 
-    const line = (d, on, col) => `<path d="${d}" fill="none" stroke="#232a35" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
+    const line = (d, on, col) => `<path d="${d}" fill="none" stroke="${T.track}" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
       (on ? `<path d="${d}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 12" vector-effect="non-scaling-stroke" style="animation:bflow 1s linear infinite;filter:drop-shadow(0 0 3px ${col})"/>` : "");
-    const node = (x, y, ic, col, on, v1, v2, day, id, side) => {
-      const dot = `<div class="dot" style="background:${on ? col + "1f" : T.c2};border-color:${on ? col : "#262d38"};box-shadow:${on ? "0 0 18px " + col + "44" : "none"}">${icon(ic, on ? col : T.d, this._compact ? 20 : 24)}</div>`;
+    const node = (x, y, ic, col, on, v1, v2, day, id, side, money) => {
+      const dot = `<div class="dot" style="background:${on ? col + "1f" : T.c2};border-color:${on ? col : T.ring};box-shadow:${on ? "0 0 18px " + col + "44" : "none"}">${icon(ic, on ? col : T.d, this._compact ? 20 : 24)}</div>`;
       const attrs = `class="node ${side === "right" ? "nr" : "nb"}${id ? " press" : ""}" ${id ? `data-a="info" data-v="${esc(id)}"` : ""} style="left:${x}%;top:${y}%"`;
       if (side === "right") {
         return `<div ${attrs}>${dot}<div class="txt"><div class="v" style="color:${on ? T.t : T.d}">${esc(v1)}</div><div class="muted s">${esc(v2)}</div>${day ? `<div class="dl">${esc(day)}</div>` : ""}</div></div>`;
       }
-      return `<div ${attrs}>${day ? `<div class="day">${esc(day)}</div>` : ""}${dot}<div class="v" style="margin-top:4px;color:${on ? T.t : T.d}">${esc(v1)}</div><div class="muted s">${esc(v2)}</div></div>`;
+      return `<div ${attrs}>${day ? `<div class="day">${esc(day)}</div>` : ""}${dot}<div class="v" style="margin-top:4px;color:${on ? T.t : T.d}">${esc(v1)}</div><div class="muted s">${esc(v2)}</div>${money ? `<div class="s" style="font-weight:600;color:${T.am}">${esc(money)}</div>` : ""}</div>`;
     };
     let diagram = "";
     if (hasFlow) {
@@ -895,7 +1092,7 @@ class BentoFlow extends BentoCard {
         (o.ev_power ? line("M50,47 L50,86", evOn, T.lime) : "") + `</svg>`;
       diagram = `<div class="dia${o.ev_power ? "" : " noev"}">${svg}
         ${hasPv ? node(50, 13, "mdi:solar-power-variant", T.am, pvOn, fmtW(h, pv), t.solar, kwh(T2.solar), (o.solar_power || [])[0], "right") : ""}
-        ${grid !== null ? node(13, 47, "mdi:transmission-tower", gcol, imp || exp, fmtW(h, exp ? gout : gin), exp ? t.export : imp ? t.import : t.grid, [T2.gridIn != null ? "↓" + kwh(T2.gridIn) : "", T2.gridOut ? "↑" + kwh(T2.gridOut) : ""].filter(Boolean).join(" "), o.grid_power) : ""}
+        ${grid !== null ? node(13, 47, "mdi:transmission-tower", gcol, imp || exp, fmtW(h, exp ? gout : gin), exp ? t.export : imp ? t.import : t.grid, [T2.gridIn != null ? "↓" + kwh(T2.gridIn) : "", T2.gridOut ? "↑" + kwh(T2.gridOut) : ""].filter(Boolean).join(" "), o.grid_power, "", this._today?.costs?.cost != null ? `${t.today} ${fmtMoney(h, this._today.costs.cost)}` : "") : ""}
         ${hasBat ? node(87, 47, bic, soc !== null && soc < 15 ? T.co : T.mint, true, soc !== null ? Math.round(soc) + " %" : fmtW(h, Math.abs(bat)), chg ? `${t.charging} ${fmtW(h, -bat)}` : dis ? `${t.discharging} ${fmtW(h, bat)}` : t.battery, "", o.battery_soc || o.battery_power) : ""}
         ${o.ev_power ? node(50, 86, "mdi:car-electric", T.lime, evOn, evOn ? fmtW(h, ev) : "0 W", evOn ? t.car_charging : t.car, "", o.ev_power, "right") : ""}
         <div class="home press" data-a="nav" data-v="${esc(this._c.energyPath || "")}">${T2.home != null ? `<div class="day">${esc(kwh(T2.home))}</div>` : ""}${icon("mdi:home", T.vi, 16)}<div style="font-size:14px;font-weight:600">${esc(fmtW(h, home))}</div><div class="muted" style="font-size:9px">${esc(t.home)}</div></div>
@@ -929,7 +1126,7 @@ class BentoFlow extends BentoCard {
       .dl{font-size:11px;color:${T.lime};font-weight:600}
       .home{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:var(--home);height:var(--home);border-radius:50%;background:radial-gradient(circle at 50% 30%,${T.vi}30,${T.c2});
         border:2px solid ${T.vi};display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 20px ${T.vi}44;line-height:1.1}
-      .cons{${wide ? "flex:1;min-width:0;align-self:center" : "margin-top:6px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06)"}}
+      .cons{${wide ? "flex:1;min-width:0;align-self:center" : "margin-top:6px;padding-top:12px;border-top:1px solid " + T.line3}}
       .runs{display:flex;flex-wrap:wrap;gap:8px}
       .run{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:18px;background:${T.c2};max-width:100%}
     </style><div class="card">${diagram}${running}</div>`;
@@ -960,6 +1157,20 @@ class BentoEnergyToday extends BentoCard {
       const other = (lab, ic, col, v, unit) => v !== null && v !== undefined && tiles.push(`<div class="tile">${chip(ic, col, 18)}<div><div class="muted" style="font-size:12px">${esc(lab)}</div><div style="font-size:17px;font-weight:600">${esc(fmtN(h, v, 2) + (unit ? " " + unit : ""))}</div></div></div>`);
       other(t.gas, "mdi:fire", T.am, x.gas, x.gasUnit);
       other(t.water, "mdi:water", T.sky, x.water, x.waterUnit);
+      const ptile = (lab, ic, col, v, id, sub) => tiles.push(`<div class="tile${id ? " press" : ""}" ${id ? `data-a="info" data-v="${esc(id)}"` : ""}>${chip(ic, col, 18)}<div style="min-width:0"><div class="muted" style="font-size:12px">${esc(lab)}</div><div style="font-size:17px;font-weight:600;color:${col === T.t ? T.t : col}">${esc(v)}</div>${sub ? `<div class="muted" style="font-size:11px">${esc(sub)}</div>` : ""}</div></div>`);
+      const c = this._d.costs;
+      if (c) {
+        if (c.cost !== null) ptile(t.cost_today, "mdi:cash", T.t, fmtMoney(h, c.cost), null, c.avg !== null ? `Ø ${fmtPrice(h, c.avg)}/kWh` : "");
+        if (c.comp) ptile(t.comp_today, "mdi:cash-plus", T.lime, fmtMoney(h, c.comp));
+        const lvl = priceLevel(c);
+        if (c.price !== null) {
+          const col = lvl === "low" ? T.mint : lvl === "high" ? T.co : lvl === "mid" ? T.am : T.t;
+          ptile(t.price_now, lvl ? "mdi:circle" : "mdi:tag-outline", col, fmtPrice(h, c.price) + "/kWh", c.priceEntity, lvl ? t["price_" + lvl] + (c.mean ? ` · Ø ${fmtPrice(h, c.mean)}` : "") : "");
+        }
+      }
+      const f = this._d.forecast;
+      if (f) ptile(t.forecast, "mdi:weather-sunny", T.am, `${fmtKwh(h, f.remaining)}`, null,
+        f.best ? `${t.sunniest} ${fmtHour(h, f.best.from)}–${fmtHour(h, f.best.to)}` : `${t.forecast_total} ${fmtKwh(h, f.total)}`);
     } else {
       const devs = this._d.ids.devices.map((d) => [d, this._d.today[d.stat_consumption]]).filter((x2) => x2[1] > 0.005).sort((a, b) => b[1] - a[1]);
       for (const [d, v] of devs) {
@@ -969,7 +1180,7 @@ class BentoEnergyToday extends BentoCard {
     }
     if (!tiles.length) { this.shadowRoot.innerHTML = ""; return; }
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-      .tile{display:flex;align-items:center;gap:10px;padding:12px;border-radius:22px;background:${T.c};border:1px solid rgba(255,255,255,.05);min-width:0}</style>
+      .tile{display:flex;align-items:center;gap:10px;padding:12px;border-radius:22px;background:${T.c};border:1px solid ${T.line};min-width:0}</style>
       <div class="grid">${tiles.join("")}</div>`;
   }
 }
@@ -985,22 +1196,32 @@ const BIN_COLORS = [
 ];
 const binSvg = (color) => `<svg viewBox="0 0 40 48" width="34" height="41"><rect x="4" y="9" width="32" height="5" rx="2" fill="${color}"/><path d="M7 15h26l-2.4 27a3 3 0 0 1-3 2.7H12.4a3 3 0 0 1-3-2.7z" fill="${color}"/><rect x="15" y="5" width="10" height="5" rx="2" fill="${color}"/><path d="M14 21v17M20 21v17M26 21v17" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="45" r="2.6" fill="#11151c"/><circle cx="28" cy="45" r="2.6" fill="#11151c"/></svg>`;
 const wasteCache = {};
+const fetchWaste = (hass, id) => {
+  const c = wasteCache[id];
+  if (c && Date.now() - c.at < 1800000) return Promise.resolve(c.ev);
+  if (c?.promise) return c.promise;
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const end = new Date(start.getTime() + 60 * 86400000);
+  const promise = hass.callWS({ type: "call_service", domain: "calendar", service: "get_events", service_data: { entity_id: id, start_date_time: start.toISOString(), end_date_time: end.toISOString() }, return_response: true })
+    .then((r) => r?.response?.[id]?.events || []).catch(() => [])
+    .then((ev) => { wasteCache[id] = { at: Date.now(), ev }; return ev; });
+  wasteCache[id] = { ...(c || { at: 0 }), promise };
+  return promise;
+};
+const eventDay = (e) => {
+  const s = String(e.start?.date || e.start?.dateTime || e.start || "").slice(0, 10).split("-");
+  return s.length < 3 ? null : new Date(+s[0], +s[1] - 1, +s[2]);
+};
 class BentoWaste extends BentoCard {
   _watch() { return [this._c.calendar]; }
   _extra() { return (this._ev ? this._ev.length : -1) + "|" + new Date().getDate(); }
   _load() {
-    const h = this._hass;
-    const id = this._c.calendar;
-    const c = wasteCache[id];
-    if (c && Date.now() - c.at < 1800000) { this._ev = c.ev; return; }
+    const c = wasteCache[this._c.calendar];
+    if (c && c.ev && Date.now() - c.at < 1800000) { this._ev = c.ev; return; }
     if (this._busy) return;
     this._busy = true;
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const end = new Date(start.getTime() + 60 * 86400000);
-    h.callWS({ type: "call_service", domain: "calendar", service: "get_events", service_data: { entity_id: id, start_date_time: start.toISOString(), end_date_time: end.toISOString() }, return_response: true })
-      .then((r) => { this._ev = r?.response?.[id]?.events || []; wasteCache[id] = { at: Date.now(), ev: this._ev }; })
-      .catch(() => { this._ev = []; })
+    fetchWaste(this._hass, this._c.calendar).then((ev) => { this._ev = ev; })
       .finally(() => { this._busy = false; this._sig = null; this._update(); });
   }
   _draw() {
@@ -1032,6 +1253,96 @@ class BentoWaste extends BentoCard {
       .nm{font-size:10px;margin-top:4px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
       <div class="card press" data-a="info" data-v="${esc(this._c.calendar)}"><div class="lbl" style="margin-bottom:8px">${esc(t.waste)}</div>
       <div class="bins">${this._ev ? (bins.length ? bins.map(cell).join("") : `<span class="muted">–</span>`) : `<span class="muted">${esc(t.loading)}</span>`}</div></div>`;
+  }
+}
+
+/* A slim strip that only appears when something needs attention or is worth doing now. */
+const HEAT_MODES = ["heat", "auto", "heat_cool"];
+const isHeating = (s) => !!s && HEAT_MODES.includes(s.state) && (s.attributes.hvac_action === undefined ? s.state === "heat" : ["heating", "preheating"].includes(s.attributes.hvac_action));
+class BentoHints extends BentoCard {
+  connectedCallback() { this._tm = setInterval(() => { this._sig = null; this._update(); }, 300000); }
+  disconnectedCallback() { clearInterval(this._tm); }
+  _watch() {
+    const c = this._c;
+    return [
+      ...(c.rooms || []).flatMap((r) => [...r.windows, ...r.climates]),
+      ...(c.batteries || []), ...(c.appliances || []).map((a) => a.status),
+      c.o?.grid_power, c.o?.grid_export_power, c.o?.price_entity,
+    ].filter(Boolean);
+  }
+  _extra() { return (this._waste ? this._waste.length : "-") + "|" + (this._energy ? "e" : "-") + "|" + new Date().getHours(); }
+  _items() {
+    const h = this._hass;
+    const t = tr(h);
+    const c = this._c;
+    const fill = (txt, v) => txt.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
+    const out = [];
+    const add = (prio, ic, col, text, a, v) => out.push({ prio, ic, col, text, a, v });
+    const now = new Date();
+    // Windows open while the same room heats.
+    for (const r of c.rooms || []) {
+      const open = r.windows.filter((id) => st(h, id)?.state === "on" && ["window", "opening"].includes(st(h, id).attributes.device_class));
+      if (open.length && r.climates.some((id) => isHeating(st(h, id)))) add(1, "mdi:window-open-variant", T.co, fill(t.h_window, { room: r.name }), r.path ? "nav" : "info", r.path || open[0]);
+    }
+    // Finished machines.
+    for (const ap of c.appliances || []) {
+      if (st(h, ap.status)?.state === "finished") add(2, "mdi:check-circle", T.mint, fill(t.h_finished, { name: t.appliance[ap.kind] || ap.kind }), "info", ap.status);
+    }
+    // Waste the afternoon and evening before collection.
+    if (this._waste && now.getHours() >= 14) {
+      const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const what = [...new Set(this._waste.filter((e) => eventDay(e)?.getTime() === tomorrow.getTime()).map((e) => (e.summary || "").trim()).filter(Boolean))];
+      if (what.length) add(3, "mdi:delete-empty", T.am, fill(t.h_waste, { what: what.join(", ") }), "info", c.waste);
+    }
+    // Batteries.
+    const low = maintenanceIssues(h, c.batteries, []).low;
+    if (low.length === 1) add(5, "mdi:battery-alert", T.am, fill(t.h_battery1, { name: entityName(h, low[0]).replace(/\s+(battery|batterie|akku)$/i, "") }), c.maintenancePath ? "nav" : "info", c.maintenancePath || low[0]);
+    else if (low.length > 1) add(5, "mdi:battery-alert", T.am, fill(t.h_battery, { n: low.length }), c.maintenancePath ? "nav" : "info", c.maintenancePath || low[0]);
+    // Solar and price: good moments to start a machine.
+    const o = c.o || {};
+    const idle = (c.appliances || []).find((ap) => !["running", "finished"].includes(st(h, ap.status)?.state));
+    const what = idle ? t.for_app[idle.kind] || t.appliance[idle.kind] : null;
+    let surplus = false;
+    if (o.grid_power) {
+      const grid = (watts(h, o.grid_power) || 0) - (o.grid_export_power ? watts(h, o.grid_export_power) || 0 : 0);
+      if (-grid >= 1000 && what) { surplus = true; add(4, "mdi:solar-power-variant", T.lime, fill(t.h_surplus, { w: fmtW(h, -grid), what }), "nav", c.energyPath); }
+    }
+    const e = this._energy;
+    const f = e?.forecast;
+    if (!surplus && what && f?.best && f.remaining >= 3 && now.getTime() < f.best.from) {
+      add(6, "mdi:weather-sunny", T.am, fill(t.h_sun, { from: fmtHour(h, f.best.from), to: fmtHour(h, f.best.to), what }), "nav", c.energyPath);
+    }
+    const lvl = priceLevel(e?.costs);
+    if (lvl === "low") add(4, "mdi:cash-check", T.mint, fill(t.h_cheap, { p: fmtPrice(h, e.costs.price) }), "nav", c.energyPath);
+    else if (lvl === "high") add(7, "mdi:cash-remove", T.am, fill(t.h_expensive, { p: fmtPrice(h, e.costs.price) }), "nav", c.energyPath);
+    return out.sort((a, b) => a.prio - b.prio).slice(0, c.max || 4);
+  }
+  _draw() {
+    const h = this._hass;
+    if (this._c.waste && !this._wasteAsked) {
+      this._wasteAsked = true;
+      fetchWaste(h, this._c.waste).then((ev) => { this._waste = ev; this._sig = null; this._update(); });
+    }
+    if (this._c.energy && !this._energyAsked) {
+      this._energyAsked = true;
+      const load = () => loadEnergyToday(h).then((d) => { this._energy = d; this._sig = null; this._update(); }).catch(() => {});
+      load();
+      this._etm = this._etm || setInterval(load, 300000);
+    }
+    const items = this._items();
+    const show = items.length > 0;
+    if (this.hidden === show) {
+      this.hidden = !show;
+      fire(this, "card-visibility-changed", { value: show });
+    }
+    this.dispatchEvent(new CustomEvent("bento-hints", { detail: items.length }));
+    const one = !!this._c.oneLine;
+    this.shadowRoot.innerHTML = `<style>${BASE_CSS}:host([hidden]){display:none}
+      .wrap{display:flex;gap:8px;${one ? "flex-wrap:nowrap;overflow:hidden;justify-content:flex-end" : "flex-wrap:wrap"}}
+      .h{display:flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:16px;background:${T.c};border:1px solid ${T.line};box-shadow:${T.shadow};
+        font-size:13px;font-weight:600;line-height:1.2;min-width:0;${one ? "flex:0 1 auto" : "flex:1 1 260px"}}
+      .h span{overflow:hidden;text-overflow:ellipsis;${one ? "white-space:nowrap" : ""}}</style>
+      <div class="wrap">${items.map((x) => `<div class="h press" data-a="${x.a}" data-v="${esc(x.v || "")}" style="border-color:${x.col}55">${icon(x.ic, x.col, 18)}<span>${esc(x.text)}</span></div>`).join("")}</div>`;
   }
 }
 
@@ -1095,16 +1406,16 @@ class BentoSearch extends HTMLElement {
     const t = tr(this._hass);
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${BASE_CSS}
-      .field{display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;border-radius:20px;background:${T.c};border:1px solid rgba(255,255,255,.06)}
+      .field{display:flex;align-items:center;gap:8px;padding:0 8px 0 14px;border-radius:20px;background:${T.c};border:1px solid ${T.line3}}
       .field:focus-within{border-color:${T.sky}88}
       input{flex:1;min-width:0;height:48px;border:0;outline:0;background:transparent;color:${T.t};font:inherit;font-size:16px}
       input::placeholder{color:${T.m}}
       button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit}
       .clear{display:none;padding:8px;line-height:0}
-      .list{max-height:55vh;overflow-y:auto;margin-top:8px;border-radius:20px;background:${T.c};border:1px solid rgba(255,255,255,.05)}
+      .list{max-height:55vh;overflow-y:auto;margin-top:8px;border-radius:20px;background:${T.c};border:1px solid ${T.line}}
       .list:empty{display:none}
-      .row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;text-align:left;border-bottom:1px solid rgba(255,255,255,.06)}
-      .row:last-child{border-bottom:0}.row:hover{background:rgba(255,255,255,.05)}
+      .row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;text-align:left;border-bottom:1px solid ${T.line3}}
+      .row:last-child{border-bottom:0}.row:hover{background:${T.hover}}
       .logo{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center}.logo img{width:100%;height:100%;object-fit:contain}
       .name{font-size:15px;font-weight:500;overflow-wrap:anywhere}.sub{color:${T.m};font-size:12px;margin-top:2px}
       .info{padding:14px;color:${T.m};font-size:14px}</style>
@@ -1359,7 +1670,7 @@ class BentoMaintenance extends BentoCard {
     }
     if (part !== "updates") body += `<div class="lbl" style="${part !== "batteries" ? "margin-top:12px" : ""}">${esc(t.batteries)}</div>` + (bats.length ? bats.map(batRow).join("") : `<div class="muted ok">–</div>`);
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}.card{padding:14px 16px;display:flex;flex-direction:column;gap:4px}
-      .row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+      .row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid ${T.line}}
       .nm{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .bar{width:70px;height:6px;border-radius:3px;background:${T.c2};overflow:hidden;flex:none}.bar span{display:block;height:100%;border-radius:3px}
       .val{font-size:13px;font-weight:600;min-width:44px;text-align:right}.ok{padding:6px 0 10px}.lbl{margin-bottom:4px}</style>
@@ -1373,7 +1684,7 @@ class BentoBack extends BentoCard {
   _draw() {
     const h = this._hass;
     this.shadowRoot.innerHTML = `<style>${BASE_CSS}.bar{display:flex;align-items:center;gap:14px;padding:4px 2px}
-      .btn{display:flex;align-items:center;gap:4px;padding:8px 14px 8px 8px;border-radius:16px;background:${T.c};border:1px solid rgba(255,255,255,.06);font-size:14px;font-weight:600}
+      .btn{display:flex;align-items:center;gap:4px;padding:8px 14px 8px 8px;border-radius:16px;background:${T.c};border:1px solid ${T.line3};font-size:14px;font-weight:600}
       .tt{font-size:22px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
       <div class="bar"><div class="btn press" data-a="nav" data-v="${esc(this._c.path)}">${icon("mdi:chevron-left", T.t, 22)}${esc(lang(h) === "de" ? "Start" : "Home")}</div>
       ${this._c.icon ? chip(this._c.icon, this._c.color || T.sky, 18) : ""}<div class="tt">${esc(this._c.name || "")}</div></div>`;
@@ -1409,10 +1720,8 @@ class BentoTabletHome extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     // Rows and columns follow what the user chose to show, so the screen always looks full.
     const showRooms = Array.isArray(c.rooms);
-    const rooms = c.rooms || [];
-    // As few rows as possible so every tile stays tall enough for its name and heat sources.
-    const rows = rooms.length <= 5 ? 1 : rooms.length <= 14 ? 2 : 3;
-    const cols = Math.max(2, Math.ceil(rooms.length / rows));
+    const floors = showRooms ? c.floors || [] : [];
+    const hasBar = floors.length >= 2 || !!c.hints;
     const dock = (c.dock || []).slice(0, 12);
     const hasBottom = !!c.flow || dock.length > 0;
     // Without grid, solar or battery the energy part is only a short list of running devices.
@@ -1423,7 +1732,7 @@ class BentoTabletHome extends HTMLElement {
     const bottomSize = light || !c.flow ? `minmax(${dockRows > 1 ? 150 : 96}px,${dockRows > 1 ? 23 : 15}%)` : "minmax(250px,36%)";
     const rowSizes = showRooms
       ? (hasBottom ? `minmax(150px,20%) 1fr ${bottomSize}` : "minmax(150px,24%) 1fr")
-      : (hasBottom ? "minmax(170px,32%) 1fr" : "1fr");
+      : (hasBottom ? `minmax(170px,32%)${hasBar ? " auto" : ""} 1fr` : `1fr${hasBar ? " auto" : ""}`);
     const bottomCols = c.flow && dock.length ? (light ? "minmax(230px,0.9fr) 2.6fr" : `1.6fr ${dockCols === 3 ? "1.4fr" : "1fr"}`) : "1fr";
     const sideItems = [c.media, ...(c.side || [])].filter(Boolean).slice(0, 3);
     const topCols = ["1.5fr", c.waste ? "1fr" : "", c.agenda ? "1fr" : "", sideItems.length ? "1fr" : ""].filter(Boolean).join(" ");
@@ -1435,11 +1744,18 @@ class BentoTabletHome extends HTMLElement {
       .top{display:grid;gap:10px;grid-template-columns:${topCols};min-height:0}
       .side{display:flex;flex-direction:column;gap:8px;min-height:0}
       .side>*{flex:1;min-height:0}
-      .rooms{display:grid;gap:10px;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-template-rows:repeat(${rows},minmax(0,1fr));min-height:0}
+      .mid{display:flex;flex-direction:column;gap:8px;min-height:0}
+      .bar{display:flex;align-items:center;gap:10px;min-height:0}
+      .bar[hidden]{display:none}
+      .tabs{display:flex;gap:6px;flex:none}
+      .tab{padding:7px 14px;border-radius:14px;font:600 13px Inter,Roboto,"Segoe UI",Arial,sans-serif;color:${T.m};background:${T.c};border:1px solid ${T.line};cursor:pointer}
+      .tab.on{background:${T.sky};color:#0b0f14;border-color:transparent}
+      .bar bento-hints{flex:1;min-width:0}
+      .rooms{display:grid;gap:10px;flex:1;min-height:0}
       .bottom{display:grid;gap:10px;grid-template-columns:${bottomCols};min-height:0}
       .dock{display:grid;gap:8px;grid-template-columns:repeat(${dockCols},minmax(0,1fr));align-content:stretch;min-height:0}
       .top>*,.rooms>*,.bottom>*{min-height:0}
-    </style><div class="page"><div class="top"></div>${showRooms ? `<div class="rooms"></div>` : ""}${hasBottom ? `<div class="bottom"></div>` : ""}</div>`;
+    </style><div class="page"><div class="top"></div>${showRooms || hasBar ? `<div class="mid">${hasBar ? `<div class="bar"></div>` : ""}${showRooms ? `<div class="rooms"></div>` : ""}</div>` : ""}${hasBottom ? `<div class="bottom"></div>` : ""}</div>`;
     const R = this.shadowRoot;
     const top = R.querySelector(".top");
     top.append(this._mk({ type: "bento-clock", weather: c.weather, persons: c.persons, height: "100%", size: "large" }));
@@ -1452,10 +1768,38 @@ class BentoTabletHome extends HTMLElement {
       top.append(side);
     }
     if (c.alert) { const a = this._mk(c.alert); a.classList.add("alert"); R.append(a); }
+    if (hasBar) {
+      const bar = R.querySelector(".bar");
+      let hintCount = 0;
+      const sync = () => { bar.hidden = floors.length < 2 && hintCount === 0; };
+      if (floors.length >= 2) {
+        const tabs = document.createElement("div");
+        tabs.className = "tabs";
+        const key = (f) => f.id || "__none";
+        const t = tr(this._hass);
+        tabs.innerHTML = [`<div class="tab" data-f="all">${esc(t.all_floors)}</div>`,
+          ...floors.map((f) => `<div class="tab" data-f="${esc(key(f))}">${esc(f.name || t.other_floor)}</div>`)].join("");
+        tabs.addEventListener("click", (ev) => {
+          const el = ev.target.closest("[data-f]");
+          if (!el) return;
+          this._floor = el.dataset.f;
+          try { localStorage.setItem("bento-floor", this._floor); } catch (e) { /* private mode */ }
+          this._renderRooms();
+        });
+        bar.append(tabs);
+      }
+      if (c.hints) {
+        const hints = this._mk({ ...c.hints, max: 3, oneLine: true });
+        hints.addEventListener("bento-hints", (ev) => { hintCount = ev.detail; sync(); });
+        bar.append(hints);
+      }
+      sync();
+    }
     if (showRooms) {
-      const roomBox = R.querySelector(".rooms");
-      rooms.forEach((r) => roomBox.append(this._mk({ type: "bento-room", room: r.room, path: r.path, height: "100%" })));
-      if (!rooms.length) roomBox.append(this._mk({ type: "bento-message", text: tr(this._hass).no_rooms }));
+      let saved = "all";
+      try { saved = localStorage.getItem("bento-floor") || "all"; } catch (e) { /* private mode */ }
+      this._floor = saved === "all" || floors.some((f) => (f.id || "__none") === saved) ? saved : "all";
+      this._renderRooms();
     }
     if (hasBottom) {
       const bottom = R.querySelector(".bottom");
@@ -1471,6 +1815,25 @@ class BentoTabletHome extends HTMLElement {
     }
     for (const el of this._kids) el.hass = this._hass;
   }
+  _renderRooms() {
+    const R = this.shadowRoot;
+    const box = R.querySelector(".rooms");
+    if (!box) return;
+    const all = this._c.rooms || [];
+    const sel = this._floor || "all";
+    const rooms = sel === "all" ? all : all.filter((r) => (r.room.floor || "__none") === sel);
+    R.querySelectorAll(".tab").forEach((el) => el.classList.toggle("on", el.dataset.f === sel));
+    for (const el of this._roomKids || []) { el.remove(); this._kids = this._kids.filter((k) => k !== el); }
+    this._roomKids = [];
+    // As few rows as possible so every tile stays tall enough for its name and heat sources.
+    const rows = rooms.length <= 5 ? 1 : rooms.length <= 14 ? 2 : 3;
+    const cols = Math.max(2, Math.ceil(rooms.length / rows));
+    box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+    box.style.gridTemplateRows = `repeat(${rows},minmax(0,1fr))`;
+    const add = (conf) => { const el = this._mk(conf); this._roomKids.push(el); box.append(el); el.hass = this._hass; };
+    rooms.forEach((r) => add({ type: "bento-room", room: r.room, path: r.path, height: "100%" }));
+    if (!rooms.length) add({ type: "bento-message", text: tr(this._hass).no_rooms });
+  }
 }
 
 define("bento-label", BentoLabel);
@@ -1484,6 +1847,7 @@ define("bento-flow", BentoFlow);
 define("bento-energy-today", BentoEnergyToday);
 define("bento-waste", BentoWaste, "Müllabholung", "Next pickups from a calendar");
 define("bento-stat", BentoStat);
+define("bento-hints", BentoHints);
 define("bento-group", BentoGroup);
 define("bento-search", BentoSearch, "Gerätesuche", "Search devices by name");
 define("bento-message", BentoMessage);
@@ -1647,6 +2011,7 @@ class BentoStrategy extends HTMLElement {
     } catch (e) {
       return { views: [{ title: "Bento", type: "panel", background: VIEW_BG, cards: [{ type: "custom:bento-message", text: t.not_set_up }] }] };
     }
+    applyTheme(wantedTheme(hass, cfg));
     const mode = config.mode === "tablet" ? "tablet" : "phone";
     const path = dashPath();
     const m = buildModel(hass, cfg);
@@ -1672,17 +2037,37 @@ class BentoStrategy extends HTMLElement {
     const homeApps = show("devices") ? apps : [];
     const homeRooms = show("rooms") && m.modules.has("rooms");
     const alert = m.modules.has("security") && (m.safety.length || m.alarms.length) ? { type: "custom:bento-alert", watch: [...m.safety, ...m.alarms] } : null;
+    const roomsOn = m.modules.has("rooms");
+    const hasMaint = m.modules.has("maintenance") && (m.batteries.length || m.updates.length);
+    const hints = show("hints") ? {
+      type: "custom:bento-hints",
+      rooms: m.modules.has("climate") ? m.rooms.filter((r) => r.climates.length && r.windows.length)
+        .map((r) => ({ id: r.id, name: r.name, windows: r.windows, climates: r.climates, path: roomsOn ? `${path}/room-${r.id}` : null })) : [],
+      batteries: m.modules.has("maintenance") ? m.batteries : [],
+      appliances: m.modules.has("appliances") ? m.appliances : [],
+      waste: m.modules.has("waste") ? o.waste_calendar || null : null,
+      o: energyOn ? { grid_power: o.grid_power, grid_export_power: o.grid_export_power, price_entity: o.price_entity } : {},
+      energy: !!energyOn, energyPath: energyOn ? `${path}/energy` : null, maintenancePath: hasMaint ? `${path}/maintenance` : null,
+    } : null;
 
     if (mode === "phone") {
       const cards = [];
       if (alert) cards.push(alert);
       cards.push({ type: "custom:bento-clock", weather: o.weather, persons });
+      if (hints) cards.push(hints);
       if (show("search") && m.modules.has("search")) cards.push({ type: "custom:bento-search" });
       if (agenda) cards.push(agenda);
       if (homeGarages.length) cards.push(grid2(homeGarages));
       if (homeRooms) {
-        cards.push(label(t.rooms, T.sky));
-        cards.push(roomPaths.length ? grid2(roomPaths.map((r) => ({ type: "custom:bento-room", room: r.room, path: r.path }))) : { type: "custom:bento-message", text: t.no_rooms });
+        const tiles = (list) => grid2(list.map((r) => ({ type: "custom:bento-room", room: r.room, path: r.path })));
+        if (!roomPaths.length) cards.push(label(t.rooms, T.sky), { type: "custom:bento-message", text: t.no_rooms });
+        else if (m.floorList.length) {
+          // Rooms on two or more floors are grouped by floor.
+          for (const f of m.floorList) {
+            const list = roomPaths.filter((r) => r.room.floor === f.id);
+            if (list.length) cards.push(label(f.name || t.other_floor, T.sky), tiles(list));
+          }
+        } else cards.push(label(t.rooms, T.sky), tiles(roomPaths));
       }
       if (media) cards.push(media);
       if (homeApps.length || robots.length) cards.push(label(t.devices, T.vi), grid2([...homeApps, ...robots]));
@@ -1696,7 +2081,7 @@ class BentoStrategy extends HTMLElement {
       const dock = quickTiles(hass, m, path, show);
       views.push({
         title: "Home", path: "home", icon: "mdi:home-variant", type: "panel", background: VIEW_BG,
-        cards: [{ type: "custom:bento-tablet-home", weather: o.weather, persons, waste, agenda, media, alert, side, rooms: homeRooms ? roomPaths : null, flow: homeFlow, dock }],
+        cards: [{ type: "custom:bento-tablet-home", weather: o.weather, persons, waste, agenda, media, alert, side, rooms: homeRooms ? roomPaths : null, floors: m.floorList, hints, flow: homeFlow, dock }],
       });
     }
     if (m.modules.has("rooms")) for (const r of m.rooms) views.push(roomView(hass, r, max));
@@ -1864,7 +2249,13 @@ function startDoorbell() {
     if (tries < 600) setTimeout(() => boot(tries + 1), 500);
     return;
   }
-  loadConfig(hass).then(() => { startKiosk(); startDoorbell(); }).catch(() => {});
+  loadConfig(hass).then((cfg) => { applyTheme(wantedTheme(hass, cfg)); startKiosk(); startDoorbell(); }).catch(() => {});
+  // "Automatic" colours: rebuild an open Bento dashboard when dark mode flips.
+  setInterval(() => {
+    const urls = Object.values(cfgCache?.urls || {});
+    if (!cfgCache || !urls.some((u) => location.pathname.startsWith("/" + u))) return;
+    if (wantedTheme(getHass(), cfgCache) !== THEME) location.reload();
+  }, 2000);
   syncDashboards(hass);
   if (hass.user.is_admin) {
     hass.connection.subscribeEvents(async () => {

@@ -126,6 +126,7 @@ CONF_HOME_TABLET: Final = "home_tablet"
 # What can appear on a start page, and which module each item needs.
 HOME_ITEMS: Final = {
     "persons": (MOD_PERSONS,),
+    "hints": MODULES,
     "search": (MOD_SEARCH,),
     "agenda": (MOD_AGENDA,),
     "waste": (MOD_WASTE,),
@@ -168,3 +169,22 @@ DEFAULT_TITLES: Final = {
 def default_title(language: str | None, mode: str) -> str:
     """Dashboard name in the user's language."""
     return DEFAULT_TITLES["de" if (language or "").startswith("de") else "en"][mode]
+
+CONF_THEME: Final = "theme"
+THEMES: Final = ("auto", "dark", "light")
+
+CONF_PRICE_ENTITY: Final = "price_entity"
+CONF_PRICE_FIXED: Final = "price_fixed"
+CONF_FEED_IN_ENTITY: Final = "feed_in_entity"
+CONF_FEED_IN_FIXED: Final = "feed_in_fixed"
+
+CONF_NOTIFY_TARGETS: Final = "notify_targets"
+CONF_NOTIFY_EVENTS: Final = "notify_events"
+CONF_WASTE_TIME: Final = "waste_time"
+CONF_WINDOW_MINUTES: Final = "window_minutes"
+NOTIFY_EVENTS: Final = ("appliance", "waste", "window_heating", "alarm", "battery")
+DEFAULT_WASTE_TIME: Final = "18:00:00"
+DEFAULT_WINDOW_MINUTES: Final = 15
+
+SAFETY_CLASSES: Final = ("smoke", "carbon_monoxide", "gas", "moisture", "safety", "heat")
+OPENING_CLASSES: Final = ("window", "door", "opening")

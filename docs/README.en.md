@@ -1,7 +1,9 @@
 # Bento Home Dashboard
 
 **Ready-made phone and wall-tablet dashboards for Home Assistant that build themselves from your devices.**
-Rooms, heating, energy, security, cameras, waste collection, appointments and more, in a dark bento design. No YAML and no extra cards needed.
+Rooms, heating, energy, security, cameras, waste collection, appointments and more, in a bento design, light or dark. No YAML and no extra cards needed.
+
+**▶ [Try it online](https://yunusp01.github.io/bento-home/demo/?lang=en)** – phone and tablet with sample data, right in your browser.
 
 *Deutsche Anleitung: [README.md](../README.md)*
 
@@ -34,7 +36,7 @@ Everything runs locally. No data leaves your Home Assistant.
 
 Bento Home prefills everything it finds. Every field may stay empty.
 
-1. **Dashboards and modules.** Choose *Phone* (one scrolling column) and/or *Tablet* (fits one screen without scrolling). Then choose modules: rooms, energy, heating, waste, appliances, shutters & garage, doors & locks, quick access, device search, security, cameras, media, people at home, maintenance, robots, appointments. Also pick a weather entity for the clock.
+1. **Dashboards and modules.** Choose *Phone* (one scrolling column) and/or *Tablet* (fits one screen without scrolling). Then choose modules: rooms, energy, heating, waste, appliances, shutters & garage, doors & locks, quick access, device search, security, cameras, media, people at home, maintenance, robots, appointments. Also pick a weather entity for the clock and the **colours**: *Automatic* (follows Home Assistant's light/dark mode), *Dark* or *Light*.
 2. **Rooms.** All areas with devices are preselected. Deselect the ones you don't want. The list order is the dashboard order.
 3. **Energy.**
    - **Grid power:** positive means import. One signed sensor is enough. Use the export field only if export is a separate sensor.
@@ -45,6 +47,9 @@ Bento Home prefills everything it finds. Every field may stay empty.
    - **Big consumers:** power sensors shown under "Running now" only while they draw more than the threshold.
 
    Each circle of the flow only appears if its sensor exists. Daily kWh come from the HA energy dashboard.
+   - **Electricity price and feed-in tariff:** only needed if the energy dashboard has no price. Pick a price sensor (Tibber, aWATTar …) or a number helper, or type a fixed price. Bento then shows today's cost under the grid circle and on the energy page.
+
+   **Where costs come from, in this order:** the prices or cost entities of the HA energy dashboard; otherwise Bento multiplies each hour's energy by that hour's price; with no price anywhere, no money is shown. With a dynamic tariff the energy page also shows a **price light**: green (≥ 10 % below today's average), yellow, red (≥ 10 % above). With a solar forecast in the energy dashboard (Forecast.Solar, Solcast …) it shows how many kWh are still expected today and when the sun is strongest.
 4. **Appliances.** Choose a power sensor for the washer, dryer and dish washer, and optionally an energy sensor for today's kWh. "Finished after" is how long the power must stay near zero before the programme counts as finished, so pauses don't trigger it. Each appliance gets a status sensor (`off` / `running` / `finished`).
    - **Running:** above 8 W for 20 s.
    - **Finished:** below 4 W for the set time.
@@ -59,8 +64,14 @@ Bento Home prefills everything it finds. Every field may stay empty.
    - **Cameras, doorbell and doorbell camera:** the camera pops up on open Bento dashboards when the doorbell rings and closes after 90 s.
    - **Calendars:** for appointments.
    - **Full-screen users:** for a wall tablet, no sidebar and no header, with two small arrows to bring them back.
-6. **Start page.** Choose separately for phone and tablet what the start page shows. On the tablet, the remaining tiles share the screen.
-7. **Names.** What the dashboards are called in the sidebar.
+6. **Notifications.** Pick one or more phones with the Home Assistant app and what to report – no automation needed:
+   - **Appliance done**, with its run time.
+   - **Waste the evening before** at the time you choose (default 18:00).
+   - **Window open while the heating in the same room is on** for longer than the set minutes (default 15).
+   - **Smoke, CO, gas, water or heat detector** goes off – immediately.
+   - **Batteries** newly below 20 %, once a day at 10:00.
+7. **Start page.** Choose separately for phone and tablet what the start page shows. On the tablet, the remaining tiles share the screen.
+8. **Names.** What the dashboards are called in the sidebar.
 
 Change anything later under **Bento Home Dashboard → Configure**, which opens a menu with one entry per step.
 
@@ -68,7 +79,20 @@ Change anything later under **Bento Home Dashboard → Configure**, which opens 
 
 A room tile shows temperature, humidity, every heat source (each thermostat and air conditioner separately), running appliances, CO₂ ("air out" above 1000 ppm) and lights that are on. **When a window or door in the room is open**, the whole tile turns red with an "open" badge. All contacts in the area with the device class window, door, opening or garage door count. If one doesn't, set *Show as* to window or door in the entity settings.
 
-## Notifications when an appliance finishes
+## Hints and floors
+
+**Hints** are a slim strip under the clock (tablet: above the rooms) that only appears when there is something to say: a window open while the room heats, an appliance that finished, tomorrow's waste (from 14:00), at least 1 kW solar surplus while a machine is idle, cheap or expensive electricity with a dynamic tariff, low batteries, and – in the morning, with a solar forecast – when the sun will be strongest. Tap a hint to open the room, device, calendar, energy or maintenance page.
+
+**Floors:** if your rooms are on two or more Home Assistant floors, the tablet shows floor tabs above the rooms (it remembers your choice) and the phone groups rooms by floor.
+
+## When something is wrong
+
+- **Repair "sensor not found":** if an entity chosen in Bento disappears, *Settings → System → Repairs* lists it. Pick a replacement under *Configure* or clear the field; the repair goes away by itself.
+- **Diagnostics:** *Bento Home Dashboard → ⋮ → Download diagnostics* contains your Bento settings, the state of every chosen entity and what detection would find today. Attach it to GitHub issues.
+
+## Your own notifications
+
+The built-in notifications need nothing else. For your own (e.g. a voice announcement), use the status sensor as the trigger:
 
 ```yaml
 triggers:

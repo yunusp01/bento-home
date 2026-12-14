@@ -53,6 +53,8 @@ async def test_full_wizard(hass: HomeAssistant) -> None:
     )
     assert result["step_id"] == "extras"
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    assert result["step_id"] == "notifications"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "layout"
     keys = {str(k) for k in result["data_schema"].schema}
     assert keys == {"home_phone"}
@@ -149,7 +151,7 @@ async def test_options_menu(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["general", "rooms", "energy", "extras", "layout", "names"]
+    assert result["menu_options"] == ["general", "rooms", "energy", "extras", "notifications", "layout", "names"]
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "general"})
     result = await hass.config_entries.options.async_configure(
         result["flow_id"], {"dashboards": ["phone", "tablet"], "modules": ["energy", "rooms", "cameras"]}
@@ -159,7 +161,8 @@ async def test_options_menu(hass: HomeAssistant) -> None:
     assert entry.options["dashboards"] == ["phone", "tablet"]
     assert entry.options["consumers"] == ["sensor.a"]
     # A module switched on later also lands on the start page.
-    assert entry.options["home_phone"] == ["rooms", "sc_cameras"]
+    # The 0.5 migration put the hints strip in front.
+    assert entry.options["home_phone"] == ["hints", "rooms", "sc_cameras"]
 
 
 async def test_extras_cameras_and_doorbell(hass: HomeAssistant) -> None:
@@ -178,6 +181,8 @@ async def test_extras_cameras_and_doorbell(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"doorbell": "event.haustuer_klingel", "doorbell_camera": "camera.haustuer"}
     )
+    assert result["step_id"] == "notifications"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["step_id"] == "layout"
     # Tablet has no search field; every chosen module offers its items.
     tablet = next(v for k, v in result["data_schema"].schema.items() if str(k) == "home_tablet")
@@ -205,7 +210,7 @@ async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
     conf = await dashboards["bento-tablet"].async_load(False)
     assert conf == {"strategy": {"type": "custom:bento-home", "mode": "tablet"}}
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.4.2"]
+    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.5.0"]
 
     assert dashboards["bento-phone"].config["title"] == "Bento Home Phone"
 
@@ -262,7 +267,7 @@ async def test_frontend_file_is_served(hass: HomeAssistant, hass_client) -> None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_client()
-    resp = await client.get("/bento_home_static/bento-home.js?v=0.4.2")
+    resp = await client.get("/bento_home_static/bento-home.js?v=0.5.0")
     assert resp.status == 200
     body = await resp.text()
     assert "ll-strategy-dashboard-" in body

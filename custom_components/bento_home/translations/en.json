@@ -7,12 +7,14 @@
         "data": {
           "dashboards": "Dashboards",
           "modules": "Modules",
-          "weather": "Weather"
+          "weather": "Weather",
+          "theme": "Colours"
         },
         "data_description": {
           "dashboards": "Phone: one column, made for the Home Assistant app. Tablet: fits a wall tablet without scrolling. Choose one or both.",
           "modules": "Areas of the dashboard you want to see. You can change this any time.",
-          "weather": "Shown next to the clock. Any weather entity, e.g. from Met.no."
+          "weather": "Shown next to the clock. Any weather entity, e.g. from Met.no.",
+          "theme": "Automatic follows the light/dark mode of your device or Home Assistant."
         }
       },
       "energy": {
@@ -28,7 +30,11 @@
           "home_power": "House consumption (W)",
           "ev_power": "Wallbox / EV charger (W)",
           "consumers": "Big consumers",
-          "consumer_threshold": "Show a consumer above"
+          "consumer_threshold": "Show a consumer above",
+          "price_entity": "Electricity price (sensor or helper)",
+          "price_fixed": "Fixed electricity price",
+          "feed_in_entity": "Feed-in tariff (sensor or helper)",
+          "feed_in_fixed": "Fixed feed-in tariff"
         },
         "data_description": {
           "grid_power": "Power sensor in watts. Positive = drawing from the grid. If it also goes negative when you feed in, leave the next field empty.",
@@ -40,7 +46,11 @@
           "home_power": "Optional. Left empty, it is calculated from grid, solar and battery.",
           "ev_power": "Optional. Charging power of your wallbox.",
           "consumers": "Power sensors (W) of devices that use a lot, e.g. air conditioners, heat pump, sauna. Each one appears under \"Running now\" only while it draws power.",
-          "consumer_threshold": "Below this a device counts as off."
+          "consumer_threshold": "Below this a device counts as off.",
+          "price_entity": "Only needed if no price is set in the energy settings. For dynamic tariffs (e.g. Tibber, aWATTar) pick the price sensor, otherwise a number helper in €/kWh.",
+          "price_fixed": "Instead of a sensor: your price per kWh, e.g. 0.32. Leave empty and Bento shows no costs.",
+          "feed_in_entity": "Optional, only with solar and only if it is not in the energy settings.",
+          "feed_in_fixed": "Optional, per kWh, e.g. 0.082."
         }
       },
       "appliances": {
@@ -153,6 +163,22 @@
           "title_phone": "e.g. \"Home\" or \"My house\"",
           "title_tablet": "e.g. \"Wall tablet\" or \"Hallway\""
         }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Bento can send messages to your phone without you writing an automation. No phone chosen means no messages.",
+        "data": {
+          "notify_targets": "Send to these phones",
+          "notify_events": "About",
+          "waste_time": "Waste reminder at",
+          "window_minutes": "Window message after"
+        },
+        "data_description": {
+          "notify_targets": "Every device with the Home Assistant app shows up here. Pick one or more.",
+          "notify_events": "Tick what should be reported.",
+          "waste_time": "The evening before collection, only when a waste calendar is chosen.",
+          "window_minutes": "How long a window has to be open while the heating in the same room is on."
+        }
       }
     },
     "error": {
@@ -170,12 +196,14 @@
         "data": {
           "dashboards": "Dashboards",
           "modules": "Modules",
-          "weather": "Weather"
+          "weather": "Weather",
+          "theme": "Colours"
         },
         "data_description": {
           "dashboards": "Phone: one column, made for the Home Assistant app. Tablet: fits a wall tablet without scrolling. Choose one or both.",
           "modules": "Areas of the dashboard you want to see. You can change this any time.",
-          "weather": "Shown next to the clock. Any weather entity, e.g. from Met.no."
+          "weather": "Shown next to the clock. Any weather entity, e.g. from Met.no.",
+          "theme": "Automatic follows the light/dark mode of your device or Home Assistant."
         }
       },
       "energy": {
@@ -191,7 +219,11 @@
           "home_power": "House consumption (W)",
           "ev_power": "Wallbox / EV charger (W)",
           "consumers": "Big consumers",
-          "consumer_threshold": "Show a consumer above"
+          "consumer_threshold": "Show a consumer above",
+          "price_entity": "Electricity price (sensor or helper)",
+          "price_fixed": "Fixed electricity price",
+          "feed_in_entity": "Feed-in tariff (sensor or helper)",
+          "feed_in_fixed": "Fixed feed-in tariff"
         },
         "data_description": {
           "grid_power": "Power sensor in watts. Positive = drawing from the grid. If it also goes negative when you feed in, leave the next field empty.",
@@ -203,7 +235,11 @@
           "home_power": "Optional. Left empty, it is calculated from grid, solar and battery.",
           "ev_power": "Optional. Charging power of your wallbox.",
           "consumers": "Power sensors (W) of devices that use a lot, e.g. air conditioners, heat pump, sauna. Each one appears under \"Running now\" only while it draws power.",
-          "consumer_threshold": "Below this a device counts as off."
+          "consumer_threshold": "Below this a device counts as off.",
+          "price_entity": "Only needed if no price is set in the energy settings. For dynamic tariffs (e.g. Tibber, aWATTar) pick the price sensor, otherwise a number helper in €/kWh.",
+          "price_fixed": "Instead of a sensor: your price per kWh, e.g. 0.32. Leave empty and Bento shows no costs.",
+          "feed_in_entity": "Optional, only with solar and only if it is not in the energy settings.",
+          "feed_in_fixed": "Optional, per kWh, e.g. 0.082."
         }
       },
       "appliances": {
@@ -292,6 +328,7 @@
           "energy": "Energy",
           "appliances": "Appliances",
           "extras": "More",
+          "notifications": "Notifications",
           "layout": "Start page",
           "names": "Dashboard names"
         }
@@ -329,6 +366,22 @@
           "title_phone": "e.g. \"Home\" or \"My house\"",
           "title_tablet": "e.g. \"Wall tablet\" or \"Hallway\""
         }
+      },
+      "notifications": {
+        "title": "Notifications",
+        "description": "Bento can send messages to your phone without you writing an automation. No phone chosen means no messages.",
+        "data": {
+          "notify_targets": "Send to these phones",
+          "notify_events": "About",
+          "waste_time": "Waste reminder at",
+          "window_minutes": "Window message after"
+        },
+        "data_description": {
+          "notify_targets": "Every device with the Home Assistant app shows up here. Pick one or more.",
+          "notify_events": "Tick what should be reported.",
+          "waste_time": "The evening before collection, only when a waste calendar is chosen.",
+          "window_minutes": "How long a window has to be open while the heating in the same room is on."
+        }
       }
     },
     "error": {
@@ -365,6 +418,7 @@
     "home_items": {
       "options": {
         "persons": "People at home",
+        "hints": "Hints (only when needed)",
         "search": "Device search",
         "agenda": "Appointments",
         "waste": "Waste collection",
@@ -381,6 +435,22 @@
         "sc_all_off": "\"All off\" tile",
         "sc_doors": "Doors tile",
         "sc_quick": "Your own buttons"
+      }
+    },
+    "theme": {
+      "options": {
+        "auto": "Automatic",
+        "dark": "Dark",
+        "light": "Light"
+      }
+    },
+    "notify_events": {
+      "options": {
+        "appliance": "Washer, dryer or dishwasher done",
+        "waste": "Waste the evening before",
+        "window_heating": "Window open while the heating is on",
+        "alarm": "Smoke, water or gas detector goes off",
+        "battery": "Batteries almost empty (once a day at 10:00)"
       }
     }
   },
@@ -410,6 +480,12 @@
           "finished": "Finished"
         }
       }
+    }
+  },
+  "issues": {
+    "missing_entities": {
+      "title": "Bento Home Dashboard: sensor not found",
+      "description": "These entities are set in Bento Home Dashboard but no longer exist or are disabled:\n\n{entities}\n\nOpen Settings → Devices & services → Bento Home Dashboard → Configure and choose a replacement or clear the field. This message then disappears by itself."
     }
   }
 }

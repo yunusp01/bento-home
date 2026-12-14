@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bento Home Dashboard – Demo</title>
+<link rel="icon" href="icon.png">
+<style>
+  html,body{margin:0;min-height:100vh;font-family:Inter,Roboto,"Segoe UI",Arial,sans-serif}
+  body.shell{background:#0b0f16;color:#e8edf3;display:flex;flex-direction:column;align-items:center}
+  .bar{position:sticky;top:0;z-index:5;width:100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;padding:14px 16px;background:#0b0f16ee;border-bottom:1px solid #1c2433}
+  .bar h1{font-size:17px;margin:0 8px 0 0;font-weight:700;letter-spacing:.2px}
+  .bar h1 span{color:#c8f560}
+  .seg{display:flex;background:#151b25;border-radius:12px;padding:3px}
+  .seg a{color:#9aa5b5;text-decoration:none;font-size:13px;font-weight:600;padding:7px 12px;border-radius:9px}
+  .seg a.on{background:#c8f560;color:#0b0f14}
+  .note{font-size:12px;color:#7d8899;max-width:760px;text-align:center;margin:14px 16px 0;line-height:1.5}
+  .stage{margin:18px 0 40px;display:flex;justify-content:center;width:100%}
+  .device{border:10px solid #1b212c;border-radius:34px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);background:#000;transform-origin:top center}
+  .device iframe{border:0;display:block}
+  /* app inside the frame */
+  body.app{--header-height:48px}
+  .hdr{height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;font:600 16px Inter,Roboto,sans-serif;color:var(--hdr-fg);background:var(--hdr-bg)}
+  .view{padding:8px 12px 40px;display:grid;gap:16px;margin:0 auto}
+  .sec{display:flex;flex-direction:column;gap:8px;min-width:0}
+</style>
+</head>
+<body>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const mode = q.get("mode") === "tablet" ? "tablet" : "phone";
+const theme = q.get("theme") === "light" ? "light" : "dark";
+const lang = q.get("lang") === "en" ? "en" : "de";
+
+if (!q.has("frame")) {
+  // The page around the device: switches and a frame of the right size.
+  document.body.className = "shell";
+  const link = (k, v) => { const p = new URLSearchParams(q); p.set(k, v); return "?" + p.toString(); };
+  const seg = (k, cur, items) => `<div class="seg">${items.map(([v, l]) => `<a class="${v === cur ? "on" : ""}" href="${link(k, v)}">${l}</a>`).join("")}</div>`;
+  const de = lang === "de";
+  document.body.innerHTML = `<div class="bar"><h1><span>Bento</span> Home Dashboard · Demo</h1>
+    ${seg("mode", mode, [["phone", de ? "Handy" : "Phone"], ["tablet", "Tablet"]])}
+    ${seg("theme", theme, [["dark", de ? "Dunkel" : "Dark"], ["light", de ? "Hell" : "Light"]])}
+    ${seg("lang", lang, [["de", "Deutsch"], ["en", "English"]])}</div>
+    <div class="note">${de
+      ? "Alles hier ist erfunden und läuft nur in deinem Browser. Tippe auf Räume, Energie oder die Kacheln unten – genau wie später in Home Assistant. Lichter und Schalter lassen sich wirklich umschalten."
+      : "Everything here is made up and runs only in your browser. Tap rooms, energy or the tiles – just like in Home Assistant later. Lights and switches really toggle."}</div>
+    <div class="stage"><div class="device"><iframe title="Bento Home"></iframe></div></div>`;
+  const [w, h] = mode === "tablet" ? [1280, 800] : [412, 860];
+  const dev = document.querySelector(".device");
+  const frame = document.querySelector("iframe");
+  frame.width = w; frame.height = h;
+  const p = new URLSearchParams(q); p.set("frame", "1");
+  frame.src = "?" + p.toString() + location.hash;
+  const fit = () => {
+    const s = Math.min(1, (innerWidth - 36) / (w + 20));
+    dev.style.transform = `scale(${s})`;
+    dev.parentElement.style.height = (h + 20) * s + "px";
+  };
+  addEventListener("resize", fit);
+  fit();
+} else {
+  document.body.className = "app";
+  await import("./mock.js");
+  await import("./bento-home.js");
+  const Strat = customElements.get("ll-strategy-dashboard-bento-home");
+  const dash = await Strat.generate({ mode }, window.hass);
+  const base = location.pathname + location.search;
+  const hdr = document.createElement("div");
+  hdr.className = "hdr";
+  const root = document.createElement("div");
+  document.body.append(hdr, root);
+  let mounted = [];
+  const render = () => {
+    const seg = (location.hash || "#home").slice(1);
+    const v = dash.views.find((x) => x.path === seg) || dash.views[0];
+    const light = theme === "light";
+    document.body.style.setProperty("--hdr-bg", light ? "#ffffffcc" : "#0b1220");
+    document.body.style.setProperty("--hdr-fg", light ? "#17202b" : "#cfd8e3");
+    hdr.textContent = dash.title;
+    document.body.style.background = v.background;
+    document.body.style.backgroundAttachment = "fixed";
+    root.innerHTML = "";
+    mounted = [];
+    if (v.type === "panel") {
+      const el = window.mk(v.cards[0]);
+      root.appendChild(el);
+      mounted.push(el);
+    } else {
+      const box = document.createElement("div");
+      box.className = "view";
+      const cols = Math.min(v.max_columns || 4, Math.max(1, Math.floor((innerWidth - 24) / 330)));
+      box.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+      box.style.maxWidth = cols === 1 ? "560px" : "none";
+      for (const s of v.sections) {
+        const sec = document.createElement("div");
+        sec.className = "sec";
+        if (s.column_span) sec.style.gridColumn = `span ${Math.min(s.column_span, cols)}`;
+        for (const c of s.cards) { const el = window.mk(c); sec.appendChild(el); mounted.push(el); }
+        box.appendChild(sec);
+      }
+      root.appendChild(box);
+    }
+    scrollTo(0, 0);
+  };
+  window.__refresh = () => { for (const el of mounted) el.hass = window.hass; };
+  // Bento navigates like inside Home Assistant; the demo turns that into #view.
+  addEventListener("location-changed", () => {
+    const seg = location.pathname.split("/").pop() || "home";
+    history.replaceState(null, "", base + "#" + seg);
+    render();
+  });
+  addEventListener("hashchange", render);
+  render();
+}
+</script>
+</body>
+</html>

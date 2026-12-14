@@ -13,12 +13,16 @@ from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CoreState, HomeAssistant, callback
+from homeassistant.helpers.start import async_at_started
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
+from .notifier import Notifier
+from .repairs_check import async_check_entities
 from .dashboards import (
     async_register_resource,
     async_remove_dashboards,
@@ -29,6 +33,8 @@ from .const import (
     APPLIANCES,
     CONF_DASHBOARDS,
     CONF_ENERGY,
+    CONF_HOME_PHONE,
+    CONF_HOME_TABLET,
     CONF_POWER,
     DASHBOARD_MODES,
     DASHBOARD_URLS,
@@ -54,6 +60,7 @@ class BentoData:
     created: set[str] = field(default_factory=set)
     wanted: set[str] = field(default_factory=set)
     js_url: str = ""
+    notifier: Notifier | None = None
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -64,6 +71,21 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     websocket_api.async_register_command(hass, ws_config)
     websocket_api.async_register_command(hass, ws_dashboard_status)
     websocket_api.async_register_command(hass, ws_dashboard_mark)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """0.5: keep the dark look and add the new hints strip to hand-picked start pages."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        options = dict(entry.options)
+        # Existing dashboards keep their dark look; new installations start on "automatic".
+        options.setdefault("theme", "dark")
+        for key in (CONF_HOME_PHONE, CONF_HOME_TABLET):
+            if isinstance(options.get(key), list) and "hints" not in options[key]:
+                options[key] = ["hints", *options[key]]
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
     return True
 
 
@@ -84,6 +106,22 @@ async def async_setup_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> boo
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
     await async_sync_dashboards(hass, data, entry.options)
+
+    data.notifier = Notifier(hass, dict(entry.options))
+    data.notifier.async_start()
+    entry.async_on_unload(data.notifier.async_stop)
+
+    @callback
+    def _check(_now: Any = None) -> None:
+        async_check_entities(hass, dict(entry.options))
+
+    if hass.state is CoreState.running:
+        _check()
+    else:
+        # Give slow integrations a moment after start before calling their entities missing.
+        entry.async_on_unload(
+            async_at_started(hass, lambda _hass: entry.async_on_unload(async_call_later(hass, 120, _check)))
+        )
     return True
 
 
@@ -112,6 +150,11 @@ async def async_remove_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> No
     await async_remove_dashboards(hass)
     await async_remove_resource(hass, URL_BASE)
     await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_remove()
+    from homeassistant.helpers import issue_registry as ir
+
+    from .repairs_check import ISSUE_MISSING
+
+    ir.async_delete_issue(hass, DOMAIN, ISSUE_MISSING)
 
 
 @callback

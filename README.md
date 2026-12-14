@@ -1,13 +1,15 @@
 # Bento Home Dashboard
 
 **Fertige Dashboards für Handy und Wandtablet, die sich selbst aus deinen Geräten aufbauen.**
-Räume, Heizung, Energie, Sicherheit, Kameras, Müll, Termine und mehr – im dunklen Bento-Design, ohne YAML und ohne zusätzliche Karten.
+Räume, Heizung, Energie, Sicherheit, Kameras, Müll, Termine und mehr – im Bento-Design, hell oder dunkel, ohne YAML und ohne zusätzliche Karten.
+
+**▶ [Online ausprobieren](https://yunusp01.github.io/bento-home/demo/)** – Handy und Tablet mit Beispieldaten, direkt im Browser.
 
 *English version: [docs/README.en.md](docs/README.en.md)*
 
 | Tablet | Handy |
 |---|---|
-| ![Tablet](docs/images/tablet.png) | ![Handy](docs/images/handy.png) |
+| ![Tablet](docs/images/tablet.png) ![Tablet hell](docs/images/tablet-hell.png) | ![Handy](docs/images/handy.png) |
 
 *Bilder mit Beispieldaten.*
 
@@ -22,10 +24,11 @@ Räume, Heizung, Energie, Sicherheit, Kameras, Müll, Termine und mehr – im du
 5. [Was danach in Home Assistant entsteht](#was-danach-in-home-assistant-entsteht)
 6. [Was wann angezeigt wird](#was-wann-angezeigt-wird)
 7. [Wohin ein Tipp führt](#wohin-ein-tipp-führt) – inkl. Raum-, Energie-, Heizungs-, Sicherheits-, Kamera- und Wartungsseite
-8. [Fertig-Meldung für Waschmaschine & Co.](#fertig-meldung-für-waschmaschine--co)
+8. [Benachrichtigungen](#benachrichtigungen)
 9. [Später etwas ändern](#später-etwas-ändern)
-10. [Häufige Fragen](#häufige-fragen)
-11. [Entfernen](#entfernen)
+10. [Wenn etwas nicht stimmt](#wenn-etwas-nicht-stimmt)
+11. [Häufige Fragen](#häufige-fragen)
+12. [Entfernen](#entfernen)
 
 ---
 
@@ -96,6 +99,8 @@ Du kannst eins oder beide wählen. Jedes ist für sich vollständig.
 
 **Wetter** – erscheint neben der Uhr. Tipp darauf öffnet die Vorhersage.
 
+**Farben** – **Automatisch** (Standard), **Dunkel** oder **Hell**. Automatisch folgt dem Hell/Dunkel-Modus von Home Assistant, der normalerweise dem Gerät folgt: Das Handy ist tagsüber hell und abends dunkel, wenn du es so eingestellt hast. Ändert sich der Modus, baut sich ein offenes Bento-Dashboard von selbst neu auf. Wer Bento schon vor Version 0.5 hatte, bleibt nach dem Update bei **Dunkel** und kann es hier umstellen.
+
 ### Schritt 2 – Räume
 
 Hier stehen alle Bereiche, in denen Geräte sind – **alle vorausgewählt**. Wähle ab, was du nicht auf dem Dashboard sehen willst, z. B. Technikraum, Abstellkammer oder Dachboden.
@@ -124,6 +129,21 @@ Wenn dein Energie-Dashboard eingerichtet ist, übernimmt Bento Home die Sensoren
 **Wozu das gut ist:** Der Energiefluss zeigt mit Punkten, wohin der Strom gerade fließt. Jeder Kreis erscheint **nur, wenn es den Sensor gibt** – ohne PV keine Sonne, ohne Wallbox kein Auto. Ohne Netz, Solar und Akku bleibt nur ein schmaler Streifen „Läuft gerade“.
 
 Die **Tageswerte in kWh** über den Kreisen kommen aus dem Energie-Dashboard von Home Assistant. Ohne Energie-Dashboard gibt es nur die Momentanwerte.
+
+**Strompreis und Einspeisevergütung** – damit Bento Kosten in Euro zeigen kann:
+
+| Feld | Was eintragen | Hinweis |
+|---|---|---|
+| **Strompreis (Sensor oder Helfer)** | Bei dynamischem Tarif (Tibber, aWATTar, EPEX …) den Preis-Sensor, sonst einen Zahlen-Helfer in €/kWh | Nur nötig, wenn im **Energie-Dashboard kein Preis** hinterlegt ist. |
+| **Fester Strompreis** | Dein Arbeitspreis, z. B. `0,32` | Statt Sensor. |
+| **Einspeisevergütung (Sensor oder Helfer)** | Optional, nur mit PV | |
+| **Feste Einspeisevergütung** | z. B. `0,082` | Statt Sensor. |
+
+**Woher Bento die Kosten nimmt – in dieser Reihenfolge:**
+
+1. Hast du im **Energie-Dashboard** von Home Assistant beim Netz einen Preis eingetragen (fest, als Sensor oder als Kosten-Entität), nimmt Bento genau diese Kosten. Die Felder hier bleiben dann leer und werden ignoriert.
+2. Sonst rechnet Bento selbst: **Verbrauch jeder Stunde × Preis dieser Stunde**. Bei einem dynamischen Tarif stimmt das also auch, wenn der Preis über den Tag schwankt (dafür muss der Preis-Sensor Statistiken haben – das haben fast alle Tarif-Integrationen). Bei festem Preis einfach kWh × Preis.
+3. Ist nirgends ein Preis eingetragen, zeigt Bento **keine Euro-Beträge** – sonst ändert sich nichts.
 
 ### Schritt 4 – Geräte
 
@@ -162,19 +182,38 @@ Welche Felder hier stehen, hängt von deinen Modulen ab.
 | **Kalender** | Für „Termine“. Leer = alle Kalender außer dem Müllkalender. |
 | **Vollbild für diese Benutzer** | Für das Wandtablet: Diese Benutzer sehen im Tablet-Dashboard **keine Seitenleiste und keine Kopfzeile**. Zwei kleine Pfeile am Rand holen sie für 5 Sekunden zurück. Wähle hier den Benutzer, mit dem das Tablet angemeldet ist – nicht dich selbst. |
 
-### Schritt 6 – Startseite
+### Schritt 6 – Benachrichtigungen
 
-Für **Handy und Tablet getrennt** wählst du, was auf der Startseite steht: Wer ist zuhause, Gerätesuche, Termine, Müll, Garagentore, Räume, Medien, Geräte, Energiefluss und jede Taste einzeln (Sicherheit, Kameras, Wartung, Heizung, Rollläden, „Alles aus“, Türen, eigene Tasten).
+Bento schickt dir Nachrichten aufs Handy, **ohne dass du eine Automation schreibst**.
+
+| Feld | Sinn und Zweck |
+|---|---|
+| **An diese Handys** | Alle Geräte mit der Home-Assistant-App erscheinen hier. Mehrere möglich. **Kein Handy gewählt = keine Nachrichten.** |
+| **Worüber** | Was gemeldet wird (siehe unten). Alles ist vorausgewählt, abwählen geht jederzeit. |
+| **Müll-Erinnerung um** | Uhrzeit am Abend **vor** der Abholung, Standard 18:00. |
+| **Fenster-Meldung nach** | So viele Minuten muss ein Fenster offen sein, während die Heizung im **selben Raum** läuft. Standard 15. |
+
+| Meldung | Wann sie kommt |
+|---|---|
+| **Gerät fertig** | Sobald der Status einer Maschine aus Schritt 4 auf „Fertig“ springt, mit Laufzeit: „Waschmaschine ist fertig nach 1 h 32 min“. |
+| **Müll am Vorabend** | Zur eingestellten Uhrzeit, wenn morgen etwas im Müllkalender steht: „Morgen: Biotonne, Gelber Sack rausstellen“. |
+| **Fenster offen bei Heizung** | Ein Fenster- oder Öffnungskontakt ist länger als die eingestellte Zeit offen **und** ein Thermostat im selben Raum heizt. Wird das Fenster vorher geschlossen, kommt nichts. |
+| **Melder** | Sofort, wenn ein Rauch-, CO-, Gas-, Wasser- oder Hitzemelder auslöst. |
+| **Batterien** | Einmal täglich um 10 Uhr, wenn eine Batterie **neu** unter 20 % gefallen ist. Dieselbe Batterie wird nicht jeden Tag wieder gemeldet. |
+
+### Schritt 7 – Startseite
+
+Für **Handy und Tablet getrennt** wählst du, was auf der Startseite steht: Wer ist zuhause, Hinweise, Gerätesuche, Termine, Müll, Garagentore, Räume, Medien, Geräte, Energiefluss und jede Taste einzeln (Sicherheit, Kameras, Wartung, Heizung, Rollläden, „Alles aus“, Türen, eigene Tasten).
 
 **Wozu?** Das Tablet hat nur einen Bildschirm. Was du abwählst, macht Platz, und die übrigen Kacheln werden größer. Abgewähltes bleibt erreichbar – die Kameraseite gibt es z. B. weiterhin, nur ohne Taste auf der Startseite.
 
 So teilt das Tablet den Platz auf:
 
 - **Oben**: Uhr, dann Müll, Termine und eine Spalte mit Medien, Garagen und Geräten – je nachdem, was gewählt ist.
-- **Mitte**: Räume in höchstens 2 Reihen (bis 14 Räume), bei sehr vielen 3.
+- **Mitte**: Räume in höchstens 2 Reihen (bis 14 Räume), bei sehr vielen 3. Darüber eine schmale Leiste mit den **Etagen** (nur wenn deine Räume auf mindestens zwei Etagen liegen) und rechts daneben die **Hinweise**.
 - **Unten**: Energiefluss und Tasten. Ohne Energiefluss bekommen die Tasten die ganze Breite.
 
-### Schritt 7 – Namen
+### Schritt 8 – Namen
 
 Wie die Dashboards in der Seitenleiste heißen. Standard: **Bento Home Handy** und **Bento Home Tablet**.
 
@@ -204,6 +243,31 @@ Bento zeigt nur, was gerade wichtig ist. Hier steht für jede Kachel, **wann** s
 ### Roter Alarm-Hinweis
 
 Erscheint **nur**, wenn ein Rauch-, CO-, Gas-, Wasser- oder Sicherheitsmelder auslöst oder die Alarmanlage ausgelöst ist. Er blinkt rot, nennt die Melder und verschwindet von selbst, sobald alles wieder ruhig ist. Auf dem Tablet liegt er oben über der Seite.
+
+### Hinweise
+
+Ein schmaler Streifen unter der Uhr (Tablet: über den Räumen). Er erscheint **nur, wenn es etwas zu sagen gibt**, sonst ist er weg. Höchstens 4 Hinweise (Tablet 3), der wichtigste zuerst:
+
+| Hinweis | Wann |
+|---|---|
+| „Bad: Fenster offen, Heizung läuft“ | Fenster offen und ein Thermostat im Raum heizt gerade |
+| „Spülmaschine ist fertig“ | Status „Fertig“ (verschwindet nach 3 Stunden oder beim nächsten Start) |
+| „Morgen: Biotonne rausstellen“ | ab 14 Uhr am Tag vor der Abholung |
+| „1,2 kW Überschuss – guter Moment für den Trockner“ | mindestens 1 kW Einspeisung und eine Maschine aus Schritt 4 ist aus |
+| „Strom gerade günstig (21 ct/kWh)“ | nur bei dynamischem Tarif: Preis mindestens 10 % unter dem Tagesschnitt (bzw. „teuer“ 10 % darüber) |
+| „Batterie fast leer: Fenster Küche“ | eine Batterie unter 20 % (nur mit Modul Wartung) |
+| „Sonne heute 12–15 Uhr am stärksten – gut für die Waschmaschine“ | nur mit PV-Prognose im Energie-Dashboard, morgens vor der sonnigsten Zeit und wenn noch mindestens 3 kWh erwartet werden |
+
+Tipp auf einen Hinweis öffnet den Raum, das Gerät, den Kalender, die Energie- oder die Wartungsseite.
+
+### Etagen
+
+Hast du in Home Assistant **Etagen** angelegt und liegen deine Räume auf mindestens zwei davon:
+
+- **Tablet:** Über den Räumen stehen Reiter „Alle · Erdgeschoss · Obergeschoss · Keller“. Ein Tipp zeigt nur diese Etage, die Kacheln werden größer. Das Tablet merkt sich die Auswahl.
+- **Handy:** Die Räume werden nach Etage gruppiert, jede mit eigener Überschrift.
+
+Ohne Etagen oder mit nur einer bleibt alles wie gewohnt.
 
 ### Raumkachel
 
@@ -272,7 +336,7 @@ Die nächsten Einträge der kommenden 7 Tage (Handy 4, Tablet 3) mit „Heute“
 | Kreis | Anzeige |
 |---|---|
 | Solar | aktuelle Leistung, darunter der Ertrag von heute |
-| Netz | **blau „Netzbezug“** beim Kaufen, **grün „Einspeisung“** beim Verkaufen, darüber ↓ Bezug und ↑ Einspeisung von heute |
+| Netz | **blau „Netzbezug“** beim Kaufen, **grün „Einspeisung“** beim Verkaufen, darüber ↓ Bezug und ↑ Einspeisung von heute, darunter die **Stromkosten von heute** in € (nur mit Preis, siehe Schritt 3) |
 | Akku | Ladestand, „lädt 1,5 kW“ oder „entlädt 800 W“; das Symbol füllt sich mit dem Ladestand, **rot unter 15 %** |
 | Haus | aktueller Verbrauch (gemessen oder berechnet), darüber der Verbrauch von heute |
 | Auto | Ladeleistung der Wallbox, aktiv ab 100 W |
@@ -362,6 +426,10 @@ Oben Name, Temperatur, Luftfeuchte und ob alles zu ist (Tipp auf einen Wert → 
 |---|---|---|
 | **Energiefluss** | Wie auf der Startseite, groß | Kreise → Sensor mit Verlauf |
 | **Heute** | Netzbezug, Einspeisung, Solar-Ertrag, Hausverbrauch, Akku geladen/entladen – sowie Gas und Wasser, falls im Energie-Dashboard eingerichtet | – |
+| **Stromkosten heute** | Betrag in € und darunter der **Durchschnittspreis** pro kWh, den du heute bezahlt hast | – |
+| **Vergütung heute** | Was die Einspeisung heute gebracht hat | – |
+| **Strompreis jetzt** | Aktueller Preis. Bei dynamischem Tarif mit **Ampel**: grün „günstig“ (≥ 10 % unter dem Tagesschnitt), gelb „normal“, rot „teuer“ (≥ 10 % darüber), daneben der Tagesschnitt | Preis-Sensor mit Verlauf |
+| **Sonne noch erwartet** | Nur mit PV-Prognose (z. B. Forecast.Solar oder Solcast im Energie-Dashboard): wie viele kWh heute noch kommen und wann die Sonne am stärksten ist | – |
 | **Verbrauch heute** | Jedes Gerät aus dem Energie-Dashboard mit seinem Verbrauch von heute, größter zuerst | Gerät → Verlauf |
 | **Verlauf** | Diagramme von Home Assistant: Verbrauch nach Stunden bzw. Tagen und nach Geräten | Oben den **Zeitraum** wählen (Tag, Woche, Monat, Jahr) und mit den Pfeilen blättern |
 
@@ -397,18 +465,18 @@ Alle Kameras als **Livebild**. Ein Tipp öffnet die Kamera **groß**, mit Vollbi
 
 ![Sicherheit](docs/images/sicherheit.png)
 
-## Fertig-Meldung für Waschmaschine & Co.
+## Benachrichtigungen
 
-Lege eine Automation an (*Einstellungen → Automationen → Neu*, dann *In YAML bearbeiten*):
+Für die eingebauten Meldungen brauchst du nichts weiter – siehe [Schritt 6](#schritt-6--benachrichtigungen). Wer eigene Meldungen bauen will (z. B. per Alexa-Ansage), nimmt den Status-Sensor als Auslöser:
 
 ```yaml
-alias: Waschmaschine fertig
+alias: Waschmaschine fertig – Ansage
 triggers:
   - trigger: state
     entity_id: sensor.bento_home_dashboard_waschmaschine  # deinen Status-Sensor auswählen
     to: finished
 actions:
-  - action: notify.notify
+  - action: notify.alexa_media_wohnzimmer
     data:
       message: Die Waschmaschine ist fertig.
 mode: single
@@ -418,7 +486,13 @@ Alternativ gibt es das Ereignis `bento_home_appliance_finished` mit `entity_id`,
 
 ## Später etwas ändern
 
-*Einstellungen → Geräte & Dienste → Bento Home Dashboard → Konfigurieren*. Ein Menü führt zu jedem Schritt einzeln: Dashboards und Module, Räume, Energie, Geräte, Weiteres, Startseite, Namen. Änderungen gelten sofort; offene Dashboards laden sich neu.
+*Einstellungen → Geräte & Dienste → Bento Home Dashboard → Konfigurieren*. Ein Menü führt zu jedem Schritt einzeln: Dashboards und Module, Räume, Energie, Geräte, Weiteres, Benachrichtigungen, Startseite, Namen. Änderungen gelten sofort; offene Dashboards laden sich neu.
+
+## Wenn etwas nicht stimmt
+
+**Reparaturhinweis „Sensor nicht gefunden“.** Hast du ein Gerät entfernt oder umbenannt, das in Bento eingetragen war, erscheint unter *Einstellungen → System → Reparaturen* ein Hinweis mit der Liste der fehlenden Entitäten. Unter *Konfigurieren* den Ersatz wählen oder das Feld leeren – der Hinweis verschwindet dann von selbst. Bento prüft das zwei Minuten nach jedem Start, damit langsame Integrationen nicht fälschlich als fehlend gelten.
+
+**Diagnose herunterladen.** *Einstellungen → Geräte & Dienste → Bento Home Dashboard → ⋮ → Diagnose herunterladen*. Die Datei enthält deine Bento-Einstellungen, den Zustand jedes eingetragenen Sensors und was die automatische Erkennung heute finden würde. Hänge sie an, wenn du auf GitHub ein Problem meldest – Passwörter oder Standortdaten sind nicht enthalten.
 
 ## Häufige Fragen
 
@@ -461,5 +535,13 @@ python -m pytest
 ```
 
 Das Dashboard ist eine einzige Datei ohne Build-Schritt: `custom_components/bento_home/frontend/bento-home.js`.
+
+**Online-Demo** (`docs/demo`): Nach Änderungen am Dashboard neu bauen mit
+
+```bash
+node tools/build_demo.mjs <Pfad zu node_modules/@mdi/js/mdi.js>
+```
+
+Die Seite läuft über GitHub Pages (*Settings → Pages → Branch `main`, Ordner `/docs`*).
 
 Lizenz: MIT

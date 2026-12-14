@@ -7,12 +7,14 @@
         "data": {
           "dashboards": "Dashboards",
           "modules": "Module",
-          "weather": "Wetter"
+          "weather": "Wetter",
+          "theme": "Farben"
         },
         "data_description": {
           "dashboards": "Handy: eine Spalte, gemacht für die Home-Assistant-App. Tablet: passt ohne Scrollen auf ein Wandtablet. Eins oder beide wählen.",
           "modules": "Bereiche, die das Dashboard zeigen soll. Lässt sich jederzeit ändern.",
-          "weather": "Steht neben der Uhr. Jede Wetter-Entität, z. B. von Met.no."
+          "weather": "Steht neben der Uhr. Jede Wetter-Entität, z. B. von Met.no.",
+          "theme": "Automatisch folgt dem Hell/Dunkel-Modus deines Geräts bzw. Home Assistant."
         }
       },
       "energy": {
@@ -28,7 +30,11 @@
           "home_power": "Hausverbrauch (W)",
           "ev_power": "Wallbox (W)",
           "consumers": "Großverbraucher",
-          "consumer_threshold": "Großverbraucher anzeigen ab"
+          "consumer_threshold": "Großverbraucher anzeigen ab",
+          "price_entity": "Strompreis (Sensor oder Helfer)",
+          "price_fixed": "Fester Strompreis",
+          "feed_in_entity": "Einspeisevergütung (Sensor oder Helfer)",
+          "feed_in_fixed": "Feste Einspeisevergütung"
         },
         "data_description": {
           "grid_power": "Leistungssensor in Watt. Positiv = Bezug aus dem Netz. Wird er beim Einspeisen negativ, das nächste Feld leer lassen.",
@@ -40,7 +46,11 @@
           "home_power": "Optional. Bleibt es leer, wird es aus Netz, Solar und Akku berechnet.",
           "ev_power": "Optional. Ladeleistung deiner Wallbox.",
           "consumers": "Leistungssensoren (W) von Geräten mit hohem Verbrauch, z. B. Klimaanlagen, Wärmepumpe, Sauna. Jedes erscheint unter „Läuft gerade“ nur, solange es Strom zieht.",
-          "consumer_threshold": "Darunter gilt ein Gerät als aus."
+          "consumer_threshold": "Darunter gilt ein Gerät als aus.",
+          "price_entity": "Nur nötig, wenn in den Energie-Einstellungen kein Preis hinterlegt ist. Für dynamische Tarife (z. B. Tibber, aWATTar) den Preis-Sensor wählen, sonst einen Zahlen-Helfer in €/kWh.",
+          "price_fixed": "Alternativ zum Sensor: dein Arbeitspreis in €/kWh, z. B. 0,32. Leer lassen, dann zeigt Bento keine Kosten.",
+          "feed_in_entity": "Optional, nur bei PV und nur wenn sie nicht in den Energie-Einstellungen steht.",
+          "feed_in_fixed": "Optional, in €/kWh, z. B. 0,082."
         }
       },
       "appliances": {
@@ -153,6 +163,22 @@
           "title_phone": "z. B. „Zuhause“ oder „Mein Haus“",
           "title_tablet": "z. B. „Wandtablet“ oder „Flur“"
         }
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "description": "Bento kann dir Nachrichten aufs Handy schicken, ganz ohne eigene Automation. Kein Handy gewählt bedeutet: keine Nachrichten.",
+        "data": {
+          "notify_targets": "An diese Handys",
+          "notify_events": "Worüber",
+          "waste_time": "Müll-Erinnerung um",
+          "window_minutes": "Fenster-Meldung nach"
+        },
+        "data_description": {
+          "notify_targets": "Alle Geräte mit der Home-Assistant-App erscheinen hier. Mehrere möglich.",
+          "notify_events": "Hake an, was gemeldet werden soll.",
+          "waste_time": "Am Abend vor der Abholung, nur wenn ein Müllkalender gewählt ist.",
+          "window_minutes": "So lange muss ein Fenster offen sein, während im selben Raum die Heizung läuft."
+        }
       }
     },
     "error": {
@@ -170,12 +196,14 @@
         "data": {
           "dashboards": "Dashboards",
           "modules": "Module",
-          "weather": "Wetter"
+          "weather": "Wetter",
+          "theme": "Farben"
         },
         "data_description": {
           "dashboards": "Handy: eine Spalte, gemacht für die Home-Assistant-App. Tablet: passt ohne Scrollen auf ein Wandtablet. Eins oder beide wählen.",
           "modules": "Bereiche, die das Dashboard zeigen soll. Lässt sich jederzeit ändern.",
-          "weather": "Steht neben der Uhr. Jede Wetter-Entität, z. B. von Met.no."
+          "weather": "Steht neben der Uhr. Jede Wetter-Entität, z. B. von Met.no.",
+          "theme": "Automatisch folgt dem Hell/Dunkel-Modus deines Geräts bzw. Home Assistant."
         }
       },
       "energy": {
@@ -191,7 +219,11 @@
           "home_power": "Hausverbrauch (W)",
           "ev_power": "Wallbox (W)",
           "consumers": "Großverbraucher",
-          "consumer_threshold": "Großverbraucher anzeigen ab"
+          "consumer_threshold": "Großverbraucher anzeigen ab",
+          "price_entity": "Strompreis (Sensor oder Helfer)",
+          "price_fixed": "Fester Strompreis",
+          "feed_in_entity": "Einspeisevergütung (Sensor oder Helfer)",
+          "feed_in_fixed": "Feste Einspeisevergütung"
         },
         "data_description": {
           "grid_power": "Leistungssensor in Watt. Positiv = Bezug aus dem Netz. Wird er beim Einspeisen negativ, das nächste Feld leer lassen.",
@@ -203,7 +235,11 @@
           "home_power": "Optional. Bleibt es leer, wird es aus Netz, Solar und Akku berechnet.",
           "ev_power": "Optional. Ladeleistung deiner Wallbox.",
           "consumers": "Leistungssensoren (W) von Geräten mit hohem Verbrauch, z. B. Klimaanlagen, Wärmepumpe, Sauna. Jedes erscheint unter „Läuft gerade“ nur, solange es Strom zieht.",
-          "consumer_threshold": "Darunter gilt ein Gerät als aus."
+          "consumer_threshold": "Darunter gilt ein Gerät als aus.",
+          "price_entity": "Nur nötig, wenn in den Energie-Einstellungen kein Preis hinterlegt ist. Für dynamische Tarife (z. B. Tibber, aWATTar) den Preis-Sensor wählen, sonst einen Zahlen-Helfer in €/kWh.",
+          "price_fixed": "Alternativ zum Sensor: dein Arbeitspreis in €/kWh, z. B. 0,32. Leer lassen, dann zeigt Bento keine Kosten.",
+          "feed_in_entity": "Optional, nur bei PV und nur wenn sie nicht in den Energie-Einstellungen steht.",
+          "feed_in_fixed": "Optional, in €/kWh, z. B. 0,082."
         }
       },
       "appliances": {
@@ -292,6 +328,7 @@
           "energy": "Energie",
           "appliances": "Geräte",
           "extras": "Weiteres",
+          "notifications": "Benachrichtigungen",
           "layout": "Startseite",
           "names": "Namen der Dashboards"
         }
@@ -329,6 +366,22 @@
           "title_phone": "z. B. „Zuhause“ oder „Mein Haus“",
           "title_tablet": "z. B. „Wandtablet“ oder „Flur“"
         }
+      },
+      "notifications": {
+        "title": "Benachrichtigungen",
+        "description": "Bento kann dir Nachrichten aufs Handy schicken, ganz ohne eigene Automation. Kein Handy gewählt bedeutet: keine Nachrichten.",
+        "data": {
+          "notify_targets": "An diese Handys",
+          "notify_events": "Worüber",
+          "waste_time": "Müll-Erinnerung um",
+          "window_minutes": "Fenster-Meldung nach"
+        },
+        "data_description": {
+          "notify_targets": "Alle Geräte mit der Home-Assistant-App erscheinen hier. Mehrere möglich.",
+          "notify_events": "Hake an, was gemeldet werden soll.",
+          "waste_time": "Am Abend vor der Abholung, nur wenn ein Müllkalender gewählt ist.",
+          "window_minutes": "So lange muss ein Fenster offen sein, während im selben Raum die Heizung läuft."
+        }
       }
     },
     "error": {
@@ -365,6 +418,7 @@
     "home_items": {
       "options": {
         "persons": "Wer ist zuhause",
+        "hints": "Hinweise (nur bei Bedarf)",
         "search": "Gerätesuche",
         "agenda": "Termine",
         "waste": "Müllabholung",
@@ -381,6 +435,22 @@
         "sc_all_off": "Kachel „Alles aus“",
         "sc_doors": "Kachel Türen",
         "sc_quick": "Eigene Tasten"
+      }
+    },
+    "theme": {
+      "options": {
+        "auto": "Automatisch",
+        "dark": "Dunkel",
+        "light": "Hell"
+      }
+    },
+    "notify_events": {
+      "options": {
+        "appliance": "Waschmaschine, Trockner oder Spülmaschine fertig",
+        "waste": "Müll am Vorabend",
+        "window_heating": "Fenster offen, während die Heizung läuft",
+        "alarm": "Rauch-, Wasser- oder Gasmelder löst aus",
+        "battery": "Batterien fast leer (einmal täglich um 10 Uhr)"
       }
     }
   },
@@ -410,6 +480,12 @@
           "finished": "Fertig"
         }
       }
+    }
+  },
+  "issues": {
+    "missing_entities": {
+      "title": "Bento Home Dashboard: Sensor nicht gefunden",
+      "description": "Diese Entitäten sind in Bento Home Dashboard eingetragen, existieren aber nicht mehr oder sind deaktiviert:\n\n{entities}\n\nÖffne Einstellungen → Geräte & Dienste → Bento Home Dashboard → Konfigurieren und wähle den passenden Ersatz oder leere das Feld. Der Hinweis verschwindet danach von selbst."
     }
   }
 }
