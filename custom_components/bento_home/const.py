@@ -103,6 +103,7 @@ STATUS_OPTIONS: Final = [STATUS_OFF, STATUS_RUNNING, STATUS_FINISHED]
 
 EVENT_APPLIANCE_FINISHED: Final = "bento_home_appliance_finished"
 EVENT_UPDATED: Final = "bento_home_updated"
+EVENT_REMOVED: Final = f"{DOMAIN}_removed"
 
 CONF_WASTE_CALENDAR: Final = "waste_calendar"
 CONF_COVERS: Final = "covers"

@@ -190,6 +190,9 @@
     },
     "abort": {
       "single_instance_allowed": "Bento Home Dashboard is already set up. Change it under Configure."
+    },
+    "create_entry": {
+      "default": "Almost done: close this window, reload the page once (in the app: restart the app) and tap \"Create\" in the notice at the bottom."
     }
   },
   "options": {

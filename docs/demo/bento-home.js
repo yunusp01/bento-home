@@ -6,7 +6,7 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.5.1";
+const VERSION = "0.5.2";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */
@@ -84,7 +84,11 @@ const L = {
     covers_up: "Rollläden hoch", covers_down: "Rollläden runter", all_off: "Alles aus", doors: "Türen",
     heating: "Heizung", climate: "Heizung & Klima", lights: "Licht", windows: "Fenster & Türen",
     temperature: "Temperatur", humidity: "Luftfeuchtigkeit", running: "Läuft", finished: "Fertig",
-    since: "seit", ago: "vor", cancel: "Abbrechen", turn_off: "Ausschalten", ok: "OK",
+    since: "seit", ago: "vor", cancel: "Abbrechen", turn_off: "Ausschalten", turn_off_close: "Ausschalten & schließen", ok: "OK",
+    reload_text: "Bento Home: Darstellung oder Einstellungen haben sich geändert.", reload_btn: "Neu laden", later: "Später",
+    create_text: "Bento Home: Dashboards jetzt anlegen?", create_btn: "Anlegen",
+    apply_text: "Bento Home: Änderungen an den Dashboards übernehmen?", apply_btn: "Übernehmen",
+    removed_text: "Bento Home wurde entfernt. Seine Dashboards auch löschen?", delete_btn: "Löschen",
     all_already_off: "Alles ist schon aus.", search: "Gerät suchen …", no_hit: "Kein Gerät gefunden",
     loading: "Lade …", more_hits: "weitere Treffer – bitte genauer suchen", disabled: "deaktiviert",
     locked: "zu", unlocked: "offen", door_open: "Tür öffnen", history: "Verlauf", other: "Weitere",
@@ -121,7 +125,11 @@ const L = {
     covers_up: "Shutters up", covers_down: "Shutters down", all_off: "All off", doors: "Doors",
     heating: "Heating", climate: "Heating & climate", lights: "Lights", windows: "Windows & doors",
     temperature: "Temperature", humidity: "Humidity", running: "Running", finished: "Finished",
-    since: "for", ago: "ago", cancel: "Cancel", turn_off: "Turn off", ok: "OK",
+    since: "for", ago: "ago", cancel: "Cancel", turn_off: "Turn off", turn_off_close: "Turn off & close", ok: "OK",
+    reload_text: "Bento Home: the look or the settings changed.", reload_btn: "Reload", later: "Later",
+    create_text: "Bento Home: create your dashboards now?", create_btn: "Create",
+    apply_text: "Bento Home: apply your changes to the dashboards?", apply_btn: "Apply",
+    removed_text: "Bento Home was removed. Delete its dashboards too?", delete_btn: "Delete",
     all_already_off: "Everything is already off.", search: "Search devices …", no_hit: "No device found",
     loading: "Loading …", more_hits: "more results – please be more specific", disabled: "disabled",
     locked: "locked", unlocked: "unlocked", door_open: "Open door", history: "History", other: "More",
@@ -172,6 +180,40 @@ const chip = (name, color, size) => {
   const box = size + 16;
   return `<div class="chip" style="width:${box}px;height:${box}px;border-radius:${Math.round(box * 0.36)}px;background:${color}26">${icon(name, color, size)}</div>`;
 };
+/* Colours and sizes from a card's config end up in style text, so only plain CSS values pass. */
+const cssValue = (prop, v) =>
+  typeof v === "string" && /^[#\w\s.,%()+*\/-]*$/.test(v) && !/url\(/i.test(v) && CSS.supports(prop, v) ? v : undefined;
+const safeConfig = (config) => {
+  const c = { ...config };
+  if ("color" in c) c.color = cssValue("color", c.color);
+  if ("height" in c) c.height = cssValue("height", c.height);
+  if ("columns" in c) c.columns = Math.min(12, Math.max(1, Math.trunc(Number(c.columns)) || 1));
+  return c;
+};
+
+/* "All off" looks at each kind of device in its own terms. */
+const domainOf = (id) => id.split(".")[0];
+const isActive = (hass, id) => {
+  const s = st(hass, id)?.state;
+  if (!s) return false;
+  if (domainOf(id) === "climate") return !["off", "unavailable", "unknown"].includes(s);
+  if (domainOf(id) === "cover") return s === "open" || s === "opening";
+  return ["on", "playing", "paused", "buffering"].includes(s);
+};
+const turnAllOff = (hass, ids) => {
+  const rest = [];
+  const covers = [];
+  for (const id of ids) {
+    if (domainOf(id) === "cover") covers.push(id);
+    else if (domainOf(id) === "climate") {
+      if (st(hass, id)?.attributes.hvac_modes?.includes("off")) hass.callService("climate", "set_hvac_mode", { entity_id: id, hvac_mode: "off" });
+      else hass.callService("climate", "turn_off", { entity_id: id });
+    } else rest.push(id);
+  }
+  if (covers.length) hass.callService("cover", "close_cover", { entity_id: covers });
+  if (rest.length) hass.callService("homeassistant", "turn_off", { entity_id: rest });
+};
+
 const st = (hass, id) => (id && hass.states[id]) || null;
 const num = (hass, id) => {
   const s = st(hass, id);
@@ -663,7 +705,7 @@ const maintenanceIssues = (hass, batteries, updates) => {
 
 class BentoCard extends HTMLElement {
   setConfig(config) {
-    this._c = config || {};
+    this._c = safeConfig(config || {});
     this._sig = null;
     if (this._hass) this._update();
   }
@@ -889,7 +931,7 @@ class BentoTile extends BentoCard {
     const h = this._hass;
     const c = this._c;
     if (c.entity) return ["on", "open", "playing", "unlocked", "home"].includes(st(h, c.entity)?.state);
-    if (c.kind === "alloff") return (c.watch || []).some((id) => ["on", "playing", "paused", "buffering", "idle"].includes(st(h, id)?.state) && st(h, id)?.state !== "idle");
+    if (c.kind === "alloff") return (c.watch || []).some((id) => isActive(h, id));
     if (c.kind === "security") return securityIssues(h, c.watch).length > 0;
     if (c.kind === "maintenance") { const m = maintenanceIssues(h, c.watch, c.updates); return m.low.length + m.upd.length > 0; }
     return false;
@@ -899,7 +941,7 @@ class BentoTile extends BentoCard {
     const c = this._c;
     const t = tr(h);
     if (c.kind === "alloff") {
-      const n = (c.watch || []).filter((id) => st(h, id)?.state === "on" || st(h, id)?.state === "playing").length;
+      const n = (c.watch || []).filter((id) => isActive(h, id)).length;
       return n ? `${n} ${t.n_on}` : t.off;
     }
     if (c.kind === "security") {
@@ -952,10 +994,10 @@ class BentoTile extends BentoCard {
     const h = this._hass;
     const t = tr(h);
     if (c.kind === "alloff") {
-      const onIds = (c.watch || []).filter((id) => ["on", "playing", "paused", "buffering"].includes(st(h, id)?.state));
+      const onIds = (c.watch || []).filter((id) => isActive(h, id));
       if (!onIds.length) return dialog({ hass: h, title: c.name, text: t.all_already_off });
-      const ok = await dialog({ hass: h, title: c.name + "?", cards: onIds.map((id) => ({ type: "tile", entity: id })), confirm: t.turn_off });
-      if (ok) h.callService("homeassistant", "turn_off", { entity_id: onIds });
+      const ok = await dialog({ hass: h, title: c.name + "?", cards: onIds.map((id) => ({ type: "tile", entity: id })), confirm: onIds.some((id) => domainOf(id) === "cover") ? t.turn_off_close : t.turn_off });
+      if (ok) turnAllOff(this._hass, onIds);
     } else if (c.kind === "locks") {
       dialog({
         hass: h, title: c.name,
@@ -1398,7 +1440,7 @@ class BentoStat extends BentoCard {
 /* Home Assistant's own cards in a grid, with dark colours to match. */
 class BentoGroup extends HTMLElement {
   setConfig(config) {
-    this._c = config;
+    this._c = safeConfig(config || {});
     this._els = null;
     this._build();
   }
@@ -2175,42 +2217,145 @@ if (!window.customStrategies.some((s) => s.type === STRATEGY)) {
   window.customStrategies.push({ type: STRATEGY, strategyType: "dashboard", name: "Bento Home", description: "Phone and tablet dashboards that set themselves up" });
 }
 
-/* ------------------------------------------------------------------ create and remove dashboards (admins only) */
+/* ------------------------------------------------------------------ notices */
 
-let syncing = false;
-async function syncDashboards(hass) {
-  if (syncing || !hass?.user?.is_admin) return;
-  syncing = true;
-  try {
-    const status = await hass.callWS({ type: "bento_home/dashboards/status" });
-    const list = await hass.callWS({ type: "lovelace/dashboards/list" });
-    const t = tr(hass);
-    for (const mode of ["phone", "tablet"]) {
-      const url = status.urls[mode];
-      const existing = list.find((d) => d.url_path === url);
-      const wanted = status.wanted.includes(mode);
-      const created = status.created.includes(mode);
-      if (wanted && !existing && !created) {
-        await hass.callWS({ type: "lovelace/dashboards/create", url_path: url, title: mode === "tablet" ? t.dash_tablet : t.dash_phone, icon: mode === "tablet" ? "mdi:tablet-dashboard" : "mdi:cellphone", mode: "storage", show_in_sidebar: true, require_admin: false });
-        await hass.callWS({ type: "lovelace/config/save", url_path: url, config: { strategy: { type: "custom:" + STRATEGY, mode } } });
-        await hass.callWS({ type: "bento_home/dashboards/mark", mode, created: true });
-      } else if (wanted && existing && !created) {
-        await hass.callWS({ type: "bento_home/dashboards/mark", mode, created: true });
-      } else if (!wanted && existing) {
-        // Only remove it while it is still ours, never a dashboard the user took over.
-        let conf = null;
-        try { conf = await hass.callWS({ type: "lovelace/config", url_path: url }); } catch (e) { conf = null; }
-        if (conf?.strategy?.type === "custom:" + STRATEGY) await hass.callWS({ type: "lovelace/dashboards/delete", dashboard_id: existing.id });
-        if (created) await hass.callWS({ type: "bento_home/dashboards/mark", mode, created: false });
-      } else if (!wanted && created) {
-        await hass.callWS({ type: "bento_home/dashboards/mark", mode, created: false });
-      }
-    }
-  } catch (e) {
-    console.warn("Bento Home: could not sync dashboards", e);
-  } finally {
-    syncing = false;
+/* A small bar at the bottom. Nothing happens until someone taps its button. */
+const notices = {};
+function hideNotice(id) {
+  notices[id]?.remove();
+  delete notices[id];
+}
+function notice(id, text, action, run) {
+  if (notices[id]?.dataset.text === text) return;
+  hideNotice(id);
+  let box = document.getElementById("bento-notices");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "bento-notices";
+    box.style.cssText = "position:fixed;z-index:8000;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none";
+    document.body.appendChild(box);
   }
+  const t = tr(getHass());
+  const host = document.createElement("div");
+  host.dataset.text = text;
+  host.style.cssText = "pointer-events:auto;max-width:520px;width:100%";
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = `<style>
+    .n{${DARK_VARS}display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;background:${T.c};color:${T.t};border:1px solid ${T.line2};border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);font:14px/1.4 Inter,Roboto,Arial,sans-serif}
+    span{flex:1 1 220px}
+    .b{display:flex;gap:8px}
+    button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;color:${T.t};background:${T.c2}}
+    button.go{background:${T.lime};color:#0b0f14}
+  </style><div class="n" role="status"><span>${esc(text)}</span><div class="b"><button class="no">${esc(t.later)}</button><button class="go">${esc(action)}</button></div></div>`;
+  root.querySelector(".no").addEventListener("click", () => { host.style.display = "none"; });
+  root.querySelector(".go").addEventListener("click", () => { hideNotice(id); run(); });
+  notices[id] = host;
+  box.appendChild(host);
+}
+const offerReload = (id = "reload") => {
+  const t = tr(getHass());
+  notice(id, t.reload_text, t.reload_btn, () => location.reload());
+};
+
+/* ------------------------------------------------------------------ create, rename and remove dashboards (admins only) */
+
+const DASH_URLS = { phone: "bento-phone", tablet: "bento-tablet" };
+const isEmpty = async (hass, url) => {
+  try {
+    await hass.callWS({ type: "lovelace/config", url_path: url });
+    return false;
+  } catch (e) {
+    return e?.code === "config_not_found";
+  }
+};
+const isOurs = async (hass, url) => {
+  try {
+    const conf = await hass.callWS({ type: "lovelace/config", url_path: url });
+    return conf?.strategy?.type === "custom:" + STRATEGY;
+  } catch (e) {
+    return false;
+  }
+};
+
+/*
+ * With apply = false nothing about any dashboard changes; it only reports what is waiting.
+ * With apply = true (the admin tapped the button) it does it, through Home Assistant's own commands.
+ */
+async function syncDashboards(hass, apply = false) {
+  const pending = { create: false, change: false, loaded: true };
+  if (!hass?.user?.is_admin) return pending;
+  const status = await hass.callWS({ type: "bento_home/dashboards/status" });
+  if (!status.loaded) return { ...pending, loaded: false };
+  const list = await hass.callWS({ type: "lovelace/dashboards/list" });
+  const mark = (mode, created, title) =>
+    hass.callWS({ type: "bento_home/dashboards/mark", mode, created, ...(title ? { title } : {}) });
+  for (const mode of ["phone", "tablet"]) {
+    const url = status.urls[mode];
+    const title = status.titles[mode];
+    const applied = status.applied[mode];
+    const existing = list.find((d) => d.url_path === url);
+    const wanted = status.wanted.includes(mode);
+    const created = status.created.includes(mode);
+    // "Created but still empty" happens when saving the layout failed last time.
+    const empty = wanted && existing && !created && (await isEmpty(hass, url));
+    if (wanted && !created && (!existing || empty)) {
+      if (!apply) { pending.create = true; continue; }
+      if (!existing) await hass.callWS({ type: "lovelace/dashboards/create", url_path: url, title, icon: mode === "tablet" ? "mdi:tablet-dashboard" : "mdi:cellphone", mode: "storage", show_in_sidebar: true, require_admin: false });
+      await hass.callWS({ type: "lovelace/config/save", url_path: url, config: { strategy: { type: "custom:" + STRATEGY, mode } } });
+      await mark(mode, true, title);
+    } else if (wanted && existing && !created) {
+      // Already there, e.g. after setting Bento up again. Its name stays as it is.
+      await mark(mode, true, existing.title === title ? title : null);
+    } else if (wanted && existing && applied === existing.title && applied !== title) {
+      // The name was changed in the Bento options and nobody renamed the dashboard since.
+      if (!apply) { pending.change = true; continue; }
+      await hass.callWS({ type: "lovelace/dashboards/update", dashboard_id: existing.id, title });
+      await mark(mode, true, title);
+    } else if (!wanted && existing && (await isOurs(hass, url))) {
+      // Only ever remove it while it is still ours, never a dashboard the user took over.
+      if (!apply) { pending.change = true; continue; }
+      await hass.callWS({ type: "lovelace/dashboards/delete", dashboard_id: existing.id });
+      if (created) await mark(mode, false);
+    } else if (!wanted && created) {
+      await mark(mode, false);
+    }
+  }
+  return pending;
+}
+
+async function offerDashboards(tries = 0) {
+  const hass = getHass();
+  try {
+    const pending = await syncDashboards(hass);
+    if (!pending.loaded) {
+      // Bento is still starting up.
+      if (tries < 10) setTimeout(() => offerDashboards(tries + 1), 3000);
+      return;
+    }
+    if (!pending.create && !pending.change) return hideNotice("dashboards");
+    const t = tr(hass);
+    notice("dashboards", pending.change ? t.apply_text : t.create_text, pending.change ? t.apply_btn : t.create_btn, () => {
+      syncDashboards(getHass(), true).catch((e) => console.warn("Bento Home: could not sync dashboards", e)).then(() => offerDashboards());
+    });
+  } catch (e) {
+    console.warn("Bento Home: could not check dashboards", e);
+  }
+}
+
+/* The integration was deleted: offer to remove the dashboards that are still Bento's own. */
+async function offerRemoval() {
+  const hass = getHass();
+  hideNotice("dashboards");
+  hideNotice("reload");
+  hideNotice("theme");
+  const list = await hass.callWS({ type: "lovelace/dashboards/list" });
+  const ours = [];
+  for (const d of list) if (Object.values(DASH_URLS).includes(d.url_path) && (await isOurs(hass, d.url_path))) ours.push(d);
+  if (!ours.length) return;
+  const t = tr(hass);
+  notice("removed", t.removed_text, t.delete_btn, async () => {
+    for (const d of ours) await getHass().callWS({ type: "lovelace/dashboards/delete", dashboard_id: d.id });
+  });
 }
 
 /* ------------------------------------------------------------------ kiosk mode for wall tablets */
@@ -2317,22 +2462,26 @@ function startDoorbell() {
     return;
   }
   loadConfig(hass).then((cfg) => { applyTheme(wantedTheme(hass, cfg)); startKiosk(); startDoorbell(); }).catch(() => {});
-  // "Automatic" colours: rebuild an open Bento dashboard when dark mode flips.
+  // "Automatic" colours: offer to rebuild an open Bento dashboard when dark mode flips.
   setInterval(() => {
-    const urls = Object.values(cfgCache?.urls || {});
-    if (!cfgCache || !urls.some((u) => location.pathname.startsWith("/" + u))) return;
-    if (wantedTheme(getHass(), cfgCache) !== THEME) location.reload();
+    if (!cfgCache) return;
+    const onBento = Object.values(cfgCache.urls || {}).some((u) => location.pathname.startsWith("/" + u));
+    if (onBento && wantedTheme(getHass(), cfgCache) !== THEME) offerReload("theme");
+    else hideNotice("theme");
   }, 2000);
-  syncDashboards(hass);
   if (hass.user.is_admin) {
+    offerDashboards();
     hass.connection.subscribeEvents(async () => {
-      const h = getHass();
       cfgPromise = null;
-      try { await loadConfig(h, true); } catch (e) { /* reloading */ }
-      await syncDashboards(h);
+      // A new change is a new question, also after "Later".
+      hideNotice("dashboards");
+      hideNotice("reload");
+      try { await loadConfig(getHass(), true); } catch (e) { /* reloading */ }
+      await offerDashboards();
       const urls = Object.values(cfgCache?.urls || {});
-      if (urls.some((u) => location.pathname.startsWith("/" + u))) location.reload();
+      if (urls.some((u) => location.pathname.startsWith("/" + u))) offerReload();
     }, "bento_home_updated").catch(() => {});
+    hass.connection.subscribeEvents(() => offerRemoval().catch(() => {}), "bento_home_removed").catch(() => {});
   }
 })();
 

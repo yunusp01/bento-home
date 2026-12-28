@@ -190,6 +190,9 @@
     },
     "abort": {
       "single_instance_allowed": "Bento Home Dashboard ist schon eingerichtet. Änderungen unter „Konfigurieren“."
+    },
+    "create_entry": {
+      "default": "Fast fertig: Schließe dieses Fenster, lade die Seite einmal neu (in der App: App neu starten) und tippe unten im Hinweis auf „Anlegen“."
     }
   },
   "options": {

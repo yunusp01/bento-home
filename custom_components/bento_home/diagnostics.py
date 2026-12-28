@@ -4,13 +4,18 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN
+from .const import CONF_KIOSK_USERS, CONF_NOTIFY_TARGETS, DOMAIN
 from .config_flow import async_suggestions
 from .repairs_check import configured_entities
+
+
+# User ids and notify services (often "mobile_app_<name>s_phone"): people post this file in public issues.
+TO_REDACT = {CONF_KIOSK_USERS, CONF_NOTIFY_TARGETS}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigEntry) -> dict[str, Any]:
@@ -34,7 +39,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ConfigE
         "version": integration.version,
         "ha_version": hass.config.as_dict().get("version"),
         "language": hass.config.language,
-        "options": dict(entry.options),
+        "options": async_redact_data(dict(entry.options), TO_REDACT),
         "dashboards": {
             "wanted": sorted(data.wanted) if data else [],
             "created": sorted(data.created) if data else [],

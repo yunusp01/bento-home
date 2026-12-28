@@ -135,8 +135,7 @@ async def test_status_sensor_and_ws(hass: HomeAssistant, freezer: FrozenDateTime
     await client.send_json_auto_id({"type": "bento_home/dashboards/mark", "mode": "phone", "created": True})
     assert (await client.receive_json())["success"]
     await client.send_json_auto_id({"type": "bento_home/dashboards/status"})
-    # The server already created both dashboards during setup.
-    assert (await client.receive_json())["result"]["created"] == ["phone", "tablet"]
+    assert (await client.receive_json())["result"]["created"] == ["phone"]
 
     await tick(3 * 3600 + 5)
     assert hass.states.get(sensor).state == "off"
@@ -198,8 +197,8 @@ async def test_extras_cameras_and_doorbell(hass: HomeAssistant) -> None:
     assert result["options"]["doorbell_camera"] == "camera.haustuer"
 
 
-async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
-    """Both dashboards appear right after setup and go away when switched off."""
+async def test_dashboard_status_and_names(hass: HomeAssistant, hass_ws_client) -> None:
+    """The server creates nothing itself; it tells the browser what is wanted and what Bento named."""
     await async_setup_component(hass, "http", {})
     assert await async_setup_component(hass, "lovelace", {})
     from homeassistant.components.lovelace.const import LOVELACE_DATA
@@ -208,31 +207,58 @@ async def test_dashboards_created_on_server(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    dashboards = hass.data[LOVELACE_DATA].dashboards
-    assert "bento-phone" in dashboards and "bento-tablet" in dashboards
-    conf = await dashboards["bento-tablet"].async_load(False)
-    assert conf == {"strategy": {"type": "custom:bento-home", "mode": "tablet"}}
+    assert "bento-phone" not in hass.data[LOVELACE_DATA].dashboards
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.5.1"]
+    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.5.2"]
 
-    assert dashboards["bento-phone"].config["title"] == "Bento Home Phone"
+    client = await hass_ws_client(hass)
 
-    hass.config_entries.async_update_entry(entry, options={**entry.options, "dashboards": ["phone"], "title_phone": "Zuhause"})
+    async def status() -> dict:
+        await client.send_json_auto_id({"type": "bento_home/dashboards/status"})
+        return (await client.receive_json())["result"]
+
+    first = await status()
+    assert first["loaded"] and first["created"] == [] and first["applied"] == {}
+    assert first["titles"]["phone"] == "Bento Home Phone"
+    await client.send_json_auto_id(
+        {"type": "bento_home/dashboards/mark", "mode": "phone", "created": True, "title": "Bento Home Phone"}
+    )
+    assert (await client.receive_json())["success"]
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "title_phone": "Zuhause"})
     await hass.async_block_till_done()
-    assert "bento-tablet" not in hass.data[LOVELACE_DATA].dashboards
-    assert hass.data[LOVELACE_DATA].dashboards["bento-phone"].config["title"] == "Zuhause"
+    changed = await status()
+    assert changed["titles"]["phone"] == "Zuhause"
+    assert changed["applied"] == {"phone": "Bento Home Phone"}
 
-    # Taking over the phone dashboard keeps it; deleting the integration removes the rest.
-    hass.config_entries.async_update_entry(entry, options={**entry.options, "dashboards": ["phone", "tablet"]})
-    await hass.async_block_till_done()
-    await hass.data[LOVELACE_DATA].dashboards["bento-phone"].async_save({"views": [{"title": "Mine"}]})
+    removed = []
+    hass.bus.async_listen("bento_home_removed", removed.append)
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
-    left = hass.data[LOVELACE_DATA].dashboards
-    assert "bento-phone" in left and "bento-tablet" not in left
+    assert len(removed) == 1
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
     assert not [u for u in urls if u.startswith("/bento_home_static/")]
-    assert "bento-phone" in hass.data[LOVELACE_DATA].dashboards
+    assert (await status())["loaded"] is False
+
+
+async def test_upgrade_remembers_names_and_diagnostics_are_redacted(hass: HomeAssistant, hass_storage) -> None:
+    """A store from 0.5.1 gets the names the server had set; ids stay out of diagnostics."""
+    from custom_components.bento_home.diagnostics import async_get_config_entry_diagnostics
+
+    await async_setup_component(hass, "http", {})
+    hass_storage["bento_home.dashboards"] = {"version": 1, "key": "bento_home.dashboards", "data": {"created": ["phone"]}}
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        options={"dashboards": ["phone"], "modules": ["rooms"], "title_phone": "Zuhause",
+                 "kiosk_users": ["abc123"], "notify_targets": ["mobile_app_annas_phone"]},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.runtime_data.titles == {"phone": "Zuhause"}
+
+    text = str(await async_get_config_entry_diagnostics(hass, entry))
+    assert "abc123" not in text and "annas" not in text
 
 
 async def test_energy_detected_by_name(hass: HomeAssistant) -> None:
@@ -270,7 +296,7 @@ async def test_frontend_file_is_served(hass: HomeAssistant, hass_client) -> None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_client()
-    resp = await client.get("/bento_home_static/bento-home.js?v=0.5.1")
+    resp = await client.get("/bento_home_static/bento-home.js?v=0.5.2")
     assert resp.status == 200
     body = await resp.text()
     assert "ll-strategy-dashboard-" in body

@@ -233,7 +233,7 @@ Wie die Dashboards in der Seitenleiste heißen. Standard: **Bento Home Handy** u
 
 Deine bestehenden Dashboards, Automationen und Entitäten werden **nicht verändert**.
 
-Wählst du später ein Dashboard ab oder löschst die Integration, entfernt Bento seine Dashboards wieder – aber nur, solange du sie nicht selbst übernommen hast (siehe [Häufige Fragen](#häufige-fragen)).
+Bento legt Dashboards an, benennt sie um oder löscht sie **nur, wenn du als Administrator im Hinweis unten auf den Knopf tippst** (*Anlegen*, *Übernehmen*, *Löschen*). **Nach der Einrichtung:** die Seite einmal neu laden (in der App: App neu starten), dann erscheint der Hinweis. Ein Dashboard, das du selbst übernommen hast, wird nie gelöscht, und ein selbst vergebener Name wird nie überschrieben (siehe [Häufige Fragen](#häufige-fragen)).
 
 ## Was wann angezeigt wird
 
@@ -491,7 +491,7 @@ Alternativ gibt es das Ereignis `bento_home_appliance_finished` mit `entity_id`,
 
 ## Später etwas ändern
 
-*Einstellungen → Geräte & Dienste → Bento Home Dashboard → Konfigurieren*. Ein Menü führt zu jedem Schritt einzeln: Dashboards und Module, Räume, Energie, Geräte, Weiteres, Benachrichtigungen, Startseite, Namen. Änderungen gelten sofort; offene Dashboards laden sich neu.
+*Einstellungen → Geräte & Dienste → Bento Home Dashboard → Konfigurieren*. Ein Menü führt zu jedem Schritt einzeln: Dashboards und Module, Räume, Energie, Geräte, Weiteres, Benachrichtigungen, Startseite, Namen. Änderungen gelten sofort; in offenen Dashboards erscheint bei Administratoren ein Hinweis mit **Neu laden**. Wechselt Hell/Dunkel bei „Automatisch“, erscheint derselbe Hinweis.
 
 ## Wenn etwas nicht stimmt
 
@@ -528,7 +528,7 @@ Ja. Bento legt nur eigene, neue Dashboards an und braucht keine weiteren Karten 
 ## Entfernen
 
 1. *Einstellungen → Geräte & Dienste → Bento Home Dashboard → ⋮ → Löschen*.
-   Dabei wird alles entfernt, was Bento angelegt hat: die beiden Dashboards, die Status-Sensoren, die Dashboard-Ressource und die gespeicherten Einstellungen. Nur ein Dashboard, das du über *Übernehmen* selbst bearbeitet hast, bleibt stehen.
+   Dabei werden die Status-Sensoren, die Dashboard-Ressource und die gespeicherten Einstellungen entfernt. Unten erscheint ein Hinweis: Tippe auf **Löschen**, um auch die beiden Dashboards zu entfernen. Kommt kein Hinweis, lösche sie unter *Einstellungen → Dashboards*. Ein Dashboard, das du selbst bearbeitet hast, bleibt stehen.
 2. Im Marketplace *Bento Home Dashboard → Entfernen*. Das geht erst nach Schritt 1.
 
 Deine eigenen Dashboards, Automationen, Helfer und Geräte werden nie angefasst.

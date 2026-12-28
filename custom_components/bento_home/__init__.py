@@ -23,12 +23,7 @@ from homeassistant.loader import async_get_integration
 
 from .notifier import Notifier
 from .repairs_check import async_check_entities
-from .dashboards import (
-    async_register_resource,
-    async_remove_dashboards,
-    async_remove_resource,
-    async_sync_dashboards,
-)
+from .dashboards import async_register_resource, async_remove_resource
 from .const import (
     APPLIANCES,
     CONF_DASHBOARDS,
@@ -39,11 +34,14 @@ from .const import (
     DASHBOARD_MODES,
     DASHBOARD_URLS,
     DOMAIN,
+    EVENT_REMOVED,
     EVENT_UPDATED,
     JS_FILE,
     STORAGE_KEY,
     STORAGE_VERSION,
+    TITLE_KEYS,
     URL_BASE,
+    default_title,
 )
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -59,8 +57,17 @@ class BentoData:
     store: Store[dict[str, Any]]
     created: set[str] = field(default_factory=set)
     wanted: set[str] = field(default_factory=set)
+    # The name Bento last gave each dashboard; a different name means the user renamed it.
+    titles: dict[str, str] = field(default_factory=dict)
     js_url: str = ""
     notifier: Notifier | None = None
+
+    async def async_save(self) -> None:
+        await self.store.async_save({"created": sorted(self.created), "titles": self.titles})
+
+
+def _title(hass: HomeAssistant, options: Any, mode: str) -> str:
+    return options.get(TITLE_KEYS[mode]) or default_title(hass.config.language, mode)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -98,14 +105,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> boo
         store=store,
         created=set(stored.get("created", [])),
         wanted=set(entry.options.get(CONF_DASHBOARDS, [])),
+        titles=dict(stored.get("titles", {})),
         js_url=f"{URL_BASE}/{JS_FILE}?v={integration.version}",
     )
+    if "titles" not in stored and data.created:
+        # Up to 0.5.1 the server set these names on every start.
+        data.titles = {mode: _title(hass, entry.options, mode) for mode in data.created}
+        await data.async_save()
     entry.runtime_data = data
     add_extra_js_url(hass, data.js_url)
     await async_register_resource(hass, URL_BASE, data.js_url)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
-    await async_sync_dashboards(hass, data, entry.options)
 
     data.notifier = Notifier(hass, dict(entry.options))
     data.notifier.async_start()
@@ -115,13 +126,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> boo
     def _check(_now: Any = None) -> None:
         async_check_entities(hass, dict(entry.options))
 
+    @callback
+    def _check_later(_hass: HomeAssistant) -> None:
+        # Give slow integrations a moment after start before calling their entities missing.
+        entry.async_on_unload(async_call_later(hass, 120, _check))
+
     if hass.state is CoreState.running:
         _check()
     else:
-        # Give slow integrations a moment after start before calling their entities missing.
-        entry.async_on_unload(
-            async_at_started(hass, lambda _hass: entry.async_on_unload(async_call_later(hass, 120, _check)))
-        )
+        entry.async_on_unload(async_at_started(hass, _check_later))
     return True
 
 
@@ -132,10 +145,10 @@ async def _async_options_updated(hass: HomeAssistant, entry: BentoConfigEntry) -
     newly = wanted - data.wanted
     if newly & data.created:
         data.created -= newly
-        await data.store.async_save({"created": sorted(data.created)})
+        await data.async_save()
     data.wanted = wanted
     await hass.config_entries.async_reload(entry.entry_id)
-    # Open admin browsers create or remove dashboards and rebuild the open one.
+    # Open admin browsers offer to apply the change and to reload.
     hass.bus.async_fire(EVENT_UPDATED)
 
 
@@ -146,8 +159,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> bo
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> None:
-    """Deleting the integration leaves nothing behind except dashboards the user took over."""
-    await async_remove_dashboards(hass)
+    """Clean up; open admin browsers then offer to delete Bento's dashboards."""
+    hass.bus.async_fire(EVENT_REMOVED)
     await async_remove_resource(hass, URL_BASE)
     await Store(hass, STORAGE_VERSION, STORAGE_KEY).async_remove()
     from homeassistant.helpers import issue_registry as ir
@@ -208,11 +221,14 @@ def ws_dashboard_status(
     """Which dashboards should exist and which were created before."""
     entry = _entry(hass)
     if entry is None:
-        connection.send_result(msg["id"], {"wanted": [], "created": [], "urls": DASHBOARD_URLS})
+        connection.send_result(msg["id"], {"loaded": False, "urls": DASHBOARD_URLS})
         return
     connection.send_result(
         msg["id"],
         {
+            "loaded": True,
+            "titles": {mode: _title(hass, entry.options, mode) for mode in DASHBOARD_MODES},
+            "applied": entry.runtime_data.titles,
             "wanted": sorted(entry.runtime_data.wanted),
             "created": sorted(entry.runtime_data.created),
             "urls": DASHBOARD_URLS,
@@ -225,6 +241,7 @@ def ws_dashboard_status(
         vol.Required("type"): f"{DOMAIN}/dashboards/mark",
         vol.Required("mode"): vol.In(DASHBOARD_MODES),
         vol.Required("created"): bool,
+        vol.Optional("title"): str,
     }
 )
 @websocket_api.require_admin
@@ -240,7 +257,10 @@ async def ws_dashboard_mark(
     data = entry.runtime_data
     if msg["created"]:
         data.created.add(msg["mode"])
+        if "title" in msg:
+            data.titles[msg["mode"]] = msg["title"]
     else:
         data.created.discard(msg["mode"])
-    await data.store.async_save({"created": sorted(data.created)})
+        data.titles.pop(msg["mode"], None)
+    await data.async_save()
     connection.send_result(msg["id"])
