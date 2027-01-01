@@ -9,6 +9,10 @@ DOMAIN: Final = "bento_home"
 URL_BASE: Final = "/bento_home_static"
 JS_FILE: Final = "bento-home.js"
 
+# Menu entry that creates the dashboards when it is opened
+SETUP_PATH: Final = "bento-home"
+SETUP_ELEMENT: Final = "bento-home-setup"
+
 STORAGE_KEY: Final = "bento_home.dashboards"
 STORAGE_VERSION: Final = 1
 

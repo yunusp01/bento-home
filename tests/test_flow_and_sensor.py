@@ -209,7 +209,10 @@ async def test_dashboard_status_and_names(hass: HomeAssistant, hass_ws_client) -
     await hass.async_block_till_done()
     assert "bento-phone" not in hass.data[LOVELACE_DATA].dashboards
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.5.2"]
+    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.5.3"]
+
+    # The menu entry is there right after setup, for admins only.
+    assert hass.data["frontend_panels"]["bento-home"].require_admin
 
     client = await hass_ws_client(hass)
 
@@ -224,6 +227,13 @@ async def test_dashboard_status_and_names(hass: HomeAssistant, hass_ws_client) -
         {"type": "bento_home/dashboards/mark", "mode": "phone", "created": True, "title": "Bento Home Phone"}
     )
     assert (await client.receive_json())["success"]
+    assert "bento-home" in hass.data["frontend_panels"]  # the tablet is still missing
+    await client.send_json_auto_id({"type": "bento_home/dashboards/mark", "mode": "tablet", "created": True})
+    assert (await client.receive_json())["success"]
+    assert "bento-home" not in hass.data["frontend_panels"]
+    await client.send_json_auto_id({"type": "bento_home/dashboards/mark", "mode": "tablet", "created": False})
+    assert (await client.receive_json())["success"]
+    assert "bento-home" in hass.data["frontend_panels"]
 
     hass.config_entries.async_update_entry(entry, options={**entry.options, "title_phone": "Zuhause"})
     await hass.async_block_till_done()
@@ -236,6 +246,7 @@ async def test_dashboard_status_and_names(hass: HomeAssistant, hass_ws_client) -
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert len(removed) == 1
+    assert "bento-home" not in hass.data["frontend_panels"]
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
     assert not [u for u in urls if u.startswith("/bento_home_static/")]
     assert (await status())["loaded"] is False
@@ -296,7 +307,7 @@ async def test_frontend_file_is_served(hass: HomeAssistant, hass_client) -> None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_client()
-    resp = await client.get("/bento_home_static/bento-home.js?v=0.5.2")
+    resp = await client.get("/bento_home_static/bento-home.js?v=0.5.3")
     assert resp.status == 200
     body = await resp.text()
     assert "ll-strategy-dashboard-" in body

@@ -4,12 +4,12 @@
   "after_dependencies": ["energy", "recorder"],
   "codeowners": ["@yunusp01"],
   "config_flow": true,
-  "dependencies": ["frontend", "http", "lovelace", "websocket_api"],
+  "dependencies": ["frontend", "http", "lovelace", "panel_custom", "websocket_api"],
   "documentation": "https://github.com/yunusp01/bento-home",
   "integration_type": "service",
   "iot_class": "calculated",
   "issue_tracker": "https://github.com/yunusp01/bento-home/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.5.2"
+  "version": "0.5.3"
 }

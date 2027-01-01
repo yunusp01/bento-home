@@ -28,9 +28,12 @@ Everything runs locally. No data leaves your Home Assistant.
 
 ## Installation
 
-1. **Settings → Marketplace → ⋮ → Add from link**: enter `https://github.com/yunusp01/bento-home` and choose type **Integration**.
+1. Go to **Settings → Marketplace** and search for **Bento Home Dashboard**.
 2. Download **Bento Home Dashboard** and **restart** Home Assistant.
 3. Go to **Settings → Devices & services → Add integration → Bento Home Dashboard**.
+4. Open **Bento Home** in the menu: the dashboards you chose are created and opened.
+
+If the search doesn't show Bento Home yet, add it via **⋮ → Add from link**: enter `https://github.com/yunusp01/bento-home` and choose type **Integration**.
 
 ## Setup, step by step
 

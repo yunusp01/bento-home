@@ -8,8 +8,12 @@ from typing import Any
 
 import voluptuous as vol
 
-from homeassistant.components import websocket_api
-from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_url
+from homeassistant.components import panel_custom, websocket_api
+from homeassistant.components.frontend import (
+    add_extra_js_url,
+    async_remove_panel,
+    remove_extra_js_url,
+)
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -40,6 +44,8 @@ from .const import (
     STORAGE_KEY,
     STORAGE_VERSION,
     TITLE_KEYS,
+    SETUP_ELEMENT,
+    SETUP_PATH,
     URL_BASE,
     default_title,
 )
@@ -60,6 +66,7 @@ class BentoData:
     # The name Bento last gave each dashboard; a different name means the user renamed it.
     titles: dict[str, str] = field(default_factory=dict)
     js_url: str = ""
+    setup_panel: bool = False
     notifier: Notifier | None = None
 
     async def async_save(self) -> None:
@@ -68,6 +75,29 @@ class BentoData:
 
 def _title(hass: HomeAssistant, options: Any, mode: str) -> str:
     return options.get(TITLE_KEYS[mode]) or default_title(hass.config.language, mode)
+
+
+async def _async_update_setup_panel(hass: HomeAssistant, data: BentoData) -> None:
+    """Show "Bento Home" in the menu while a chosen dashboard is still missing.
+
+    The menu entry appears at once in every open browser and app, without a reload.
+    Opening it creates the dashboards, after which the entry goes away again.
+    """
+    pending = bool(data.wanted - data.created)
+    if pending and not data.setup_panel:
+        data.setup_panel = True
+        await panel_custom.async_register_panel(
+            hass,
+            frontend_url_path=SETUP_PATH,
+            webcomponent_name=SETUP_ELEMENT,
+            module_url=data.js_url,
+            sidebar_title="Bento Home",
+            sidebar_icon="mdi:view-dashboard",
+            require_admin=True,
+        )
+    elif not pending and data.setup_panel:
+        data.setup_panel = False
+        async_remove_panel(hass, SETUP_PATH)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -115,6 +145,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> boo
     entry.runtime_data = data
     add_extra_js_url(hass, data.js_url)
     await async_register_resource(hass, URL_BASE, data.js_url)
+    await _async_update_setup_panel(hass, data)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
 
@@ -155,6 +186,9 @@ async def _async_options_updated(hass: HomeAssistant, entry: BentoConfigEntry) -
 async def async_unload_entry(hass: HomeAssistant, entry: BentoConfigEntry) -> bool:
     """Stop loading the frontend code and remove the sensors."""
     remove_extra_js_url(hass, entry.runtime_data.js_url)
+    if entry.runtime_data.setup_panel:
+        entry.runtime_data.setup_panel = False
+        async_remove_panel(hass, SETUP_PATH)
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
@@ -263,4 +297,5 @@ async def ws_dashboard_mark(
         data.created.discard(msg["mode"])
         data.titles.pop(msg["mode"], None)
     await data.async_save()
+    await _async_update_setup_panel(hass, data)
     connection.send_result(msg["id"])

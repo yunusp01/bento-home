@@ -6,7 +6,7 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.5.2";
+const VERSION = "0.5.3";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */
@@ -86,7 +86,7 @@ const L = {
     temperature: "Temperatur", humidity: "Luftfeuchtigkeit", running: "Läuft", finished: "Fertig",
     since: "seit", ago: "vor", cancel: "Abbrechen", turn_off: "Ausschalten", turn_off_close: "Ausschalten & schließen", ok: "OK",
     reload_text: "Bento Home: Darstellung oder Einstellungen haben sich geändert.", reload_btn: "Neu laden", later: "Später",
-    create_text: "Bento Home: Dashboards jetzt anlegen?", create_btn: "Anlegen",
+    setup_busy: "Bento Home: Dashboards werden angelegt …", setup_failed: "Die Dashboards konnten nicht angelegt werden.", setup_retry: "Erneut versuchen",
     apply_text: "Bento Home: Änderungen an den Dashboards übernehmen?", apply_btn: "Übernehmen",
     removed_text: "Bento Home wurde entfernt. Seine Dashboards auch löschen?", delete_btn: "Löschen",
     all_already_off: "Alles ist schon aus.", search: "Gerät suchen …", no_hit: "Kein Gerät gefunden",
@@ -127,7 +127,7 @@ const L = {
     temperature: "Temperature", humidity: "Humidity", running: "Running", finished: "Finished",
     since: "for", ago: "ago", cancel: "Cancel", turn_off: "Turn off", turn_off_close: "Turn off & close", ok: "OK",
     reload_text: "Bento Home: the look or the settings changed.", reload_btn: "Reload", later: "Later",
-    create_text: "Bento Home: create your dashboards now?", create_btn: "Create",
+    setup_busy: "Bento Home: creating your dashboards …", setup_failed: "The dashboards could not be created.", setup_retry: "Try again",
     apply_text: "Bento Home: apply your changes to the dashboards?", apply_btn: "Apply",
     removed_text: "Bento Home was removed. Delete its dashboards too?", delete_btn: "Delete",
     all_already_off: "Everything is already off.", search: "Search devices …", no_hit: "No device found",
@@ -2260,6 +2260,7 @@ const offerReload = (id = "reload") => {
 /* ------------------------------------------------------------------ create, rename and remove dashboards (admins only) */
 
 const DASH_URLS = { phone: "bento-phone", tablet: "bento-tablet" };
+const SETUP_PATH = "bento-home";
 const isEmpty = async (hass, url) => {
   try {
     await hass.callWS({ type: "lovelace/config", url_path: url });
@@ -2324,6 +2325,8 @@ async function syncDashboards(hass, apply = false) {
 }
 
 async function offerDashboards(tries = 0) {
+  // The menu entry creates them itself, so there is nothing to ask there.
+  if (location.pathname === "/" + SETUP_PATH) return;
   const hass = getHass();
   try {
     const pending = await syncDashboards(hass);
@@ -2332,15 +2335,66 @@ async function offerDashboards(tries = 0) {
       if (tries < 10) setTimeout(() => offerDashboards(tries + 1), 3000);
       return;
     }
-    if (!pending.create && !pending.change) return hideNotice("dashboards");
+    // Missing dashboards are created through the "Bento Home" menu entry; ask only about changes.
+    if (!pending.change) return hideNotice("dashboards");
     const t = tr(hass);
-    notice("dashboards", pending.change ? t.apply_text : t.create_text, pending.change ? t.apply_btn : t.create_btn, () => {
+    notice("dashboards", t.apply_text, t.apply_btn, () => {
       syncDashboards(getHass(), true).catch((e) => console.warn("Bento Home: could not sync dashboards", e)).then(() => offerDashboards());
     });
   } catch (e) {
     console.warn("Bento Home: could not check dashboards", e);
   }
 }
+
+/* Opening the "Bento Home" menu entry creates the chosen dashboards and shows the first one. */
+let setupRun = null;
+
+async function createAndOpen(narrow) {
+  hideNotice("dashboards");
+  const hass = getHass();
+  const result = await syncDashboards(hass, true);
+  if (!result.loaded) throw new Error("Bento Home is still starting");
+  const status = await hass.callWS({ type: "bento_home/dashboards/status" });
+  const mode = [narrow ? "phone" : "tablet", "phone", "tablet"].find((m) => status.wanted.includes(m));
+  const url = mode ? status.urls[mode] : "";
+  // The new dashboard reaches the menu a moment after it was saved.
+  for (let i = 0; i < 40 && url && !getHass().panels?.[url]; i++) await new Promise((r) => setTimeout(r, 250));
+  history.replaceState(null, "", "/" + url);
+  window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: true } }));
+}
+
+class BentoSetup extends HTMLElement {
+  set hass(hass) {
+    this._hass = hass;
+    if (!this._started) {
+      this._started = true;
+      // "narrow" is set together with hass.
+      Promise.resolve().then(() => this._run());
+    }
+  }
+
+  _show(text, retry) {
+    if (!this.shadowRoot) this.attachShadow({ mode: "open" });
+    this.shadowRoot.innerHTML = `<style>
+      :host{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;height:100%;min-height:60vh;padding:24px;box-sizing:border-box;text-align:center;font:16px/1.5 Inter,Roboto,Arial,sans-serif;color:var(--primary-text-color)}
+      button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;background:var(--primary-color);color:var(--text-primary-color)}
+    </style><div role="status">${esc(text)}</div>${retry ? `<button>${esc(retry)}</button>` : ""}`;
+    this.shadowRoot.querySelector("button")?.addEventListener("click", () => this._run());
+  }
+
+  async _run() {
+    const t = tr(this._hass);
+    this._show(t.setup_busy);
+    try {
+      setupRun = setupRun || createAndOpen(this.narrow).finally(() => { setupRun = null; });
+      await setupRun;
+    } catch (e) {
+      console.warn("Bento Home: could not create the dashboards", e);
+      this._show(t.setup_failed, t.setup_retry);
+    }
+  }
+}
+if (!customElements.get("bento-home-setup")) customElements.define("bento-home-setup", BentoSetup);
 
 /* The integration was deleted: offer to remove the dashboards that are still Bento's own. */
 async function offerRemoval() {

@@ -54,12 +54,15 @@ Alles läuft lokal in deinem Home Assistant. Es werden keine Daten verschickt.
 ## Installation
 
 1. **Einstellungen → Marketplace** öffnen.
-2. Oben rechts **⋮ → Aus Link hinzufügen**, Adresse `https://github.com/yunusp01/bento-home`, Typ **Integration**.
-3. **Bento Home Dashboard** öffnen und **Herunterladen**.
+2. Nach **Bento Home Dashboard** suchen.
+3. Den Eintrag öffnen und **Herunterladen**.
 4. Home Assistant **neu starten** (*Einstellungen → System → Neustart*).
 5. **Einstellungen → Geräte & Dienste → Integration hinzufügen → Bento Home Dashboard**.
+6. Im Menü **Bento Home** öffnen: Die gewählten Dashboards werden angelegt und geöffnet.
 
 Der Assistent startet. Er dauert etwa zwei Minuten.
+
+Taucht Bento Home bei der Suche noch nicht auf, füge es über **⋮ → Aus Link hinzufügen** hinzu: Adresse `https://github.com/yunusp01/bento-home`, Typ **Integration**.
 
 ## Einrichtung Schritt für Schritt
 
@@ -233,7 +236,7 @@ Wie die Dashboards in der Seitenleiste heißen. Standard: **Bento Home Handy** u
 
 Deine bestehenden Dashboards, Automationen und Entitäten werden **nicht verändert**.
 
-Bento legt Dashboards an, benennt sie um oder löscht sie **nur, wenn du als Administrator im Hinweis unten auf den Knopf tippst** (*Anlegen*, *Übernehmen*, *Löschen*). **Nach der Einrichtung:** die Seite einmal neu laden (in der App: App neu starten), dann erscheint der Hinweis. Ein Dashboard, das du selbst übernommen hast, wird nie gelöscht, und ein selbst vergebener Name wird nie überschrieben (siehe [Häufige Fragen](#häufige-fragen)).
+**Anlegen:** Nach der Einrichtung steht im Menü sofort **Bento Home**. Sobald du den Eintrag als Administrator öffnest, werden die gewählten Dashboards angelegt und der Eintrag verschwindet wieder. Umbenannt oder gelöscht wird ein Dashboard **nur, wenn du als Administrator im Hinweis unten auf den Knopf tippst** (*Übernehmen*, *Löschen*). Ein Dashboard, das du selbst übernommen hast, wird nie gelöscht, und ein selbst vergebener Name wird nie überschrieben (siehe [Häufige Fragen](#häufige-fragen)).
 
 ## Was wann angezeigt wird
 
