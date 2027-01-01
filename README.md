@@ -108,9 +108,7 @@ Du kannst eins oder beide wählen. Jedes ist für sich vollständig.
 
 Hier stehen alle Bereiche, in denen Geräte sind – **alle vorausgewählt**. Wähle ab, was du nicht auf dem Dashboard sehen willst, z. B. Technikraum, Abstellkammer oder Dachboden.
 
-- **Reihenfolge** – zwei Möglichkeiten:
-  - **Wie in Home Assistant** (Standard): Die Räume stehen so wie unter *Einstellungen → Bereiche*. Dort kannst du Etagen und Bereiche **mit der Maus verschieben**. Nach dem Verschieben das Dashboard einmal neu laden.
-  - **Wie in der Auswahl oben**: in der Reihenfolge, in der du die Räume ausgewählt hast. Verschieben lässt sich ein Raum in der Auswahl nicht – ein entfernter und wieder hinzugefügter Raum landet am Ende.
+- **Reihenfolge**: Zieh einen Raum am Griff an die gewünschte Stelle. Solange du nichts verschiebst, gilt die Reihenfolge aus *Einstellungen → Bereiche*. Unter Home Assistant 2026.4 gibt es keine Griffe, dort wählst du zwischen *Wie in Home Assistant* und *Wie in der Auswahl oben*.
 - Liegen die Räume auf mehreren Etagen, gilt die Reihenfolge innerhalb jeder Etage.
 - Ein Raum erscheint nur, wenn er etwas zum Anzeigen hat (Temperatur, Thermostat, Licht, Fenster, Rollladen …).
 - **Neue Bereiche**, die du später anlegst, musst du hier hinzufügen.

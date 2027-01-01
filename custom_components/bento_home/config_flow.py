@@ -14,6 +14,7 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers import area_registry as ar, floor_registry as fr
 from homeassistant.helpers.selector import (
     AreaSelector,
     AreaSelectorConfig,
@@ -261,7 +262,29 @@ def _notify_schema(hass: HomeAssistant) -> vol.Schema:
     return vol.Schema(fields)
 
 
+def _ha_order(hass: HomeAssistant, rooms: list[str]) -> list[str]:
+    """Rooms as Home Assistant orders them: by floor, then as arranged under Areas."""
+    floors = [floor.floor_id for floor in fr.async_get(hass).async_list_floors()]
+    position = {
+        area.id: (floors.index(area.floor_id) if area.floor_id in floors else len(floors), index)
+        for index, area in enumerate(ar.async_get(hass).async_list_areas())
+    }
+    return sorted(rooms, key=lambda room: position.get(room, (len(floors) + 1, 0)))
+
+
+def _room_choice(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, Any]:
+    """The chosen rooms; without a dragged order they keep following Home Assistant."""
+    rooms = user_input.get(CONF_ROOM_AREAS, [])
+    order = user_input.get(CONF_ROOM_ORDER) or ("ha" if rooms == _ha_order(hass, rooms) else "list")
+    return {CONF_ROOM_AREAS: rooms, CONF_ROOM_ORDER: order}
+
+
 def _rooms_schema() -> vol.Schema:
+    try:
+        # Rows with a drag handle, Home Assistant 2026.4 and newer.
+        return vol.Schema({vol.Optional(CONF_ROOM_AREAS): AreaSelector(AreaSelectorConfig(multiple=True, reorder=True))})
+    except vol.Invalid:
+        pass
     return vol.Schema(
         {
             vol.Optional(CONF_ROOM_AREAS): AreaSelector(AreaSelectorConfig(multiple=True)),
@@ -313,7 +336,7 @@ async def async_suggestions(hass: HomeAssistant) -> dict[str, Any]:
         CONF_DASHBOARDS: list(DASHBOARD_MODES),
         CONF_MODULES: list(MODULES),
         CONF_CONSUMER_THRESHOLD: DEFAULT_CONSUMER_THRESHOLD,
-        CONF_ROOM_AREAS: detect_room_areas(hass),
+        CONF_ROOM_AREAS: _ha_order(hass, detect_room_areas(hass)),
         CONF_THEME: "auto",
         CONF_NOTIFY_EVENTS: list(NOTIFY_EVENTS),
     }
@@ -389,7 +412,7 @@ class BentoHomeConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_rooms(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Which rooms appear."""
         if user_input is not None:
-            self._options[CONF_ROOM_AREAS] = user_input.get(CONF_ROOM_AREAS, [])
+            self._options.update(_room_choice(self.hass, user_input))
             return await self._async_next(STEP_ROOMS)
         return self.async_show_form(
             step_id=STEP_ROOMS,
@@ -565,14 +588,16 @@ class BentoHomeOptionsFlow(OptionsFlow):
         """Which rooms appear."""
         if user_input is not None:
             new = dict(self.config_entry.options)
-            new[CONF_ROOM_AREAS] = user_input.get(CONF_ROOM_AREAS, [])
-            new[CONF_ROOM_ORDER] = user_input.get(CONF_ROOM_ORDER, "ha")
+            new.update(_room_choice(self.hass, user_input))
             new.pop(CONF_HIDDEN_AREAS, None)
             return self.async_create_entry(data=new)
         values = dict(self._values)
         if CONF_ROOM_AREAS not in self.config_entry.options and self.config_entry.options.get(CONF_HIDDEN_AREAS):
             hidden = set(self.config_entry.options[CONF_HIDDEN_AREAS])
             values[CONF_ROOM_AREAS] = [a for a in values.get(CONF_ROOM_AREAS, []) if a not in hidden]
+        if values.get(CONF_ROOM_ORDER, "ha") != "list":
+            # Show the order the dashboard uses, so an untouched list stays "like Home Assistant".
+            values[CONF_ROOM_AREAS] = _ha_order(self.hass, values.get(CONF_ROOM_AREAS, []))
         return self.async_show_form(
             step_id=STEP_ROOMS,
             data_schema=self.add_suggested_values_to_schema(_rooms_schema(), values),

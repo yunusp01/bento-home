@@ -209,7 +209,7 @@ async def test_dashboard_status_and_names(hass: HomeAssistant, hass_ws_client) -
     await hass.async_block_till_done()
     assert "bento-phone" not in hass.data[LOVELACE_DATA].dashboards
     urls = [r["url"] for r in hass.data[LOVELACE_DATA].resources.async_items()]
-    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.5.3"]
+    assert [u for u in urls if u.startswith("/bento_home_static/")] == ["/bento_home_static/bento-home.js?v=0.5.4"]
 
     # The menu entry is there right after setup, for admins only.
     assert hass.data["frontend_panels"]["bento-home"].require_admin
@@ -307,7 +307,30 @@ async def test_frontend_file_is_served(hass: HomeAssistant, hass_client) -> None
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     client = await hass_client()
-    resp = await client.get("/bento_home_static/bento-home.js?v=0.5.3")
+    resp = await client.get("/bento_home_static/bento-home.js?v=0.5.4")
     assert resp.status == 200
     body = await resp.text()
     assert "ll-strategy-dashboard-" in body
+
+
+async def test_dragged_room_order(hass: HomeAssistant) -> None:
+    """An untouched list follows Home Assistant; a dragged one is kept as it is."""
+    from homeassistant.helpers import area_registry as ar
+
+    await async_setup_component(hass, "http", {})
+    first = ar.async_get(hass).async_create("Bad").id
+    second = ar.async_get(hass).async_create("Flur").id
+    entry = MockConfigEntry(domain=DOMAIN, options={"dashboards": ["phone"], "modules": ["rooms"], "room_areas": [second, first]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    async def save(rooms: list[str]) -> None:
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "rooms"})
+        await hass.config_entries.options.async_configure(result["flow_id"], {"room_areas": rooms})
+        await hass.async_block_till_done()
+
+    await save([second, first])
+    assert (entry.options["room_areas"], entry.options["room_order"]) == ([second, first], "list")
+    await save([first, second])
+    assert entry.options["room_order"] == "ha"

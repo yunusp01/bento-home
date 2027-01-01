@@ -152,7 +152,7 @@
           "room_order": "Reihenfolge"
         },
         "data_description": {
-          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu.",
+          "room_areas": "Reihenfolge ändern: Raum am Griff ziehen. Solange du nichts verschiebst, gilt die Reihenfolge aus Home Assistant. Neue Bereiche, die du später anlegst, fügst du hier hinzu.",
           "room_order": "Wie in Home Assistant: Die Räume stehen so wie unter Einstellungen → Bereiche – dort lassen sich Etagen und Bereiche mit der Maus verschieben. Wie in der Auswahl: in der Reihenfolge, in der du sie oben ausgewählt hast."
         }
       },
@@ -362,7 +362,7 @@
           "room_order": "Reihenfolge"
         },
         "data_description": {
-          "room_areas": "Neue Bereiche, die du später in Home Assistant anlegst, fügst du hier hinzu.",
+          "room_areas": "Reihenfolge ändern: Raum am Griff ziehen. Solange du nichts verschiebst, gilt die Reihenfolge aus Home Assistant. Neue Bereiche, die du später anlegst, fügst du hier hinzu.",
           "room_order": "Wie in Home Assistant: Die Räume stehen so wie unter Einstellungen → Bereiche – dort lassen sich Etagen und Bereiche mit der Maus verschieben. Wie in der Auswahl: in der Reihenfolge, in der du sie oben ausgewählt hast."
         }
       },

@@ -152,7 +152,7 @@
           "room_order": "Order"
         },
         "data_description": {
-          "room_areas": "Add areas you create later in Home Assistant here.",
+          "room_areas": "To change the order, drag a room by its handle. As long as you don't move anything, the order from Home Assistant applies. Areas you create later are added here.",
           "room_order": "Like Home Assistant: rooms follow Settings → Areas, where you can drag floors and areas into place. Like the selection: the order in which you picked them above."
         }
       },
@@ -362,7 +362,7 @@
           "room_order": "Order"
         },
         "data_description": {
-          "room_areas": "Add areas you create later in Home Assistant here.",
+          "room_areas": "To change the order, drag a room by its handle. As long as you don't move anything, the order from Home Assistant applies. Areas you create later are added here.",
           "room_order": "Like Home Assistant: rooms follow Settings → Areas, where you can drag floors and areas into place. Like the selection: the order in which you picked them above."
         }
       },

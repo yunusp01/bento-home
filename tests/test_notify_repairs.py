@@ -157,14 +157,18 @@ async def test_migration_adds_hints(hass: HomeAssistant) -> None:
 
 
 async def test_room_order_option(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import area_registry as ar
+
+    for name in ("bad", "kueche"):
+        ar.async_get(hass).async_get_or_create(name)
     entry = await _setup(hass, room_areas=["bad", "kueche"])
     result = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "rooms"})
-    order = next(k for k in result["data_schema"].schema if str(k) == "room_order")
-    assert order.default() == "ha"
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"room_areas": ["kueche", "bad"], "room_order": "list"}
-    )
+    # Rows with drag handles replace the choice between the two orders.
+    schema = {str(k): v for k, v in result["data_schema"].schema.items()}
+    assert list(schema) == ["room_areas"]
+    assert schema["room_areas"].config["reorder"] is True
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"room_areas": ["kueche", "bad"]})
     await hass.async_block_till_done()
     assert entry.options["room_areas"] == ["kueche", "bad"]
     assert entry.options["room_order"] == "list"

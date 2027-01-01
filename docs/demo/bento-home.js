@@ -6,7 +6,7 @@
 if (window.__bentoHome) return;
 window.__bentoHome = true;
 
-const VERSION = "0.5.3";
+const VERSION = "0.5.4";
 const STRATEGY = "bento-home";
 
 /* ------------------------------------------------------------------ design */

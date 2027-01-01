@@ -40,7 +40,7 @@ If the search doesn't show Bento Home yet, add it via **⋮ → Add from link**:
 Bento Home prefills everything it finds. Every field may stay empty.
 
 1. **Dashboards and modules.** Choose *Phone* (one scrolling column) and/or *Tablet* (fits one screen without scrolling). Then choose modules: rooms, energy, heating, waste, appliances, shutters & garage, doors & locks, quick access, device search, security, cameras, media, people at home, maintenance, robots, appointments. Also pick a weather entity for the clock and the **colours**: *Automatic* (follows Home Assistant's light/dark mode), *Dark* or *Light*.
-2. **Rooms.** All areas with devices are preselected. Deselect the ones you don't want. **Order:** *Like Home Assistant* (default) follows *Settings → Areas*, where you can drag floors and areas into place (reload the dashboard afterwards). *Like the selection* uses the order in which you picked the rooms. With floors, the order applies within each floor.
+2. **Rooms.** All areas with devices are preselected. Deselect the ones you don't want. **Order:** drag a room by its handle. As long as you don't move anything, the order from *Settings → Areas* applies. Before Home Assistant 2026.4 there are no handles; choose between *Like Home Assistant* and *Like the selection* instead. With floors, the order applies within each floor.
 3. **Energy.**
    - **Grid power:** positive means import. One signed sensor is enough. Use the export field only if export is a separate sensor.
    - **Solar:** several sensors are added up. Don't enter the same PV value twice.
